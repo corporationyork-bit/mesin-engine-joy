@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#ffffff"/>
+  <path fill="#0b1d3a" d="M84 132c18 52 52 118 118 128 32 5 52-8 62-28-24-38-58-62-104-66-28-2-52-12-76-34zm344 0c-24 22-48 32-76 34-46 4-80 28-104 66 10 20 30 33 62 28 66-10 100-76 118-128z"/>
+  <circle cx="166" cy="196" r="24" fill="#ffffff"/>
+  <circle cx="174" cy="190" r="10" fill="#0b1d3a"/>
+  <circle cx="346" cy="196" r="24" fill="#ffffff"/>
+  <circle cx="338" cy="190" r="10" fill="#0b1d3a"/>
+  <path fill="#ffffff" stroke="#0b1d3a" stroke-width="10" stroke-linejoin="round" d="M234 218V118c0-18 10-30 22-30s22 12 22 30v100h24c14 0 24 10 24 24v78c0 46-32 76-70 76s-70-30-70-76v-60c0-14 10-24 24-24h18z"/>
+  <path fill="none" stroke="#0b1d3a" stroke-width="7" stroke-linecap="round" d="M245 112c7-6 15-6 22 0M246 144c6 5 14 5 20 0M246 156c6 5 14 5 20 0M204 236h18M236 228v32M276 228v32M302 228v32"/>
+  <text x="256" y="456" text-anchor="middle" fill="#0b1d3a" font-family="Impact, Haettenschweiler, Arial Black, sans-serif" font-size="68" font-style="italic" letter-spacing="1">FUCK YOU!</text>
+</svg>

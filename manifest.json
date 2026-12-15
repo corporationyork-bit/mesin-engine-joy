@@ -1,0 +1,19 @@
+{
+  "name": "Video Engine",
+  "short_name": "VideoEngine",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1d3a",
+  "theme_color": "#0F2A43",
+  "description": "Mesin produksi konten video edukasi & psikologi 9 adegan dengan pilihan format Story Instagram (9:16).",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
