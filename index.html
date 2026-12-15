@@ -1,1300 +1,1668 @@
-<!doctype html>
-<html lang="id">
+<!DOCTYPE html>
+<html lang="id" class="dark">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0F2A43" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <title>Video Engine — Studio Produksi &amp; Story Instagram</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Video Psikologi 9 Adegan — Dashboard Mobile</title>
+  <!-- Memuat Tailwind CSS via CDN untuk tata letak responsif mobile-first -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Memuat font Inter dari Google Fonts untuk keterbacaan bersih di layar HP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navyBase: '#0B1D3A',
+            navyCard: '#0F2A43',
+            navyElevated: '#153656',
+            emeraldBrand: '#2E9E6B',
+            emeraldSoft: '#247E55',
+            slateLine: '#23415E',
+          },
+        },
+      },
+    };
+  </script>
+
   <style>
-    :root {
-      --navy-dark: #0b1d3a;
-      --navy: #0F2A43;
-      --navy-card: #122f4d;
-      --navy-border: #23476e;
-      --green: #2E9E6B;
-      --green-hover: #258458;
-      --text: #eef4fa;
-      --muted: #a6bdd6;
+    /* Pengaturan dasar agar nyaman di layar HP dan mencegah scroll horizontal */
+    html, body {
+      background-color: #0B1D3A;
+      color: #F1F5F9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: linear-gradient(180deg, var(--navy-dark) 0%, #071326 100%);
-      color: var(--text);
-      min-height: 100vh;
+
+    /* Animasi slow zoom & pan halus untuk lapisan visual adegan */
+    @keyframes kenBurnsIn {
+      0% {
+        transform: scale(1.02) translate3d(0%, 0%, 0);
+      }
+      100% {
+        transform: scale(1.14) translate3d(-2%, -1.5%, 0);
+      }
     }
-    .wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 18px 16px 72px;
+
+    @keyframes kenBurnsOut {
+      0% {
+        transform: scale(1.13) translate3d(1.5%, 1%, 0);
+      }
+      100% {
+        transform: scale(1.01) translate3d(-1%, -0.5%, 0);
+      }
     }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--navy);
-      border: 1px solid var(--navy-border);
-      border-radius: 14px;
-      padding: 14px 18px;
-      margin-bottom: 16px;
+
+    @keyframes kenBurnsPanRight {
+      0% {
+        transform: scale(1.08) translate3d(-2.5%, 0.5%, 0);
+      }
+      100% {
+        transform: scale(1.11) translate3d(2%, -1%, 0);
+      }
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img { width: 44px; height: 44px; border-radius: 11px; }
-    .brand h1 { margin: 0; font-size: 1.2rem; }
-    .brand p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, select, input, textarea {
-      font: inherit;
-      border-radius: 9px;
-      border: 1px solid var(--navy-border);
-      background: var(--navy-dark);
-      color: var(--text);
-      padding: 9px 12px;
+
+    .anim-zoom-in {
+      animation: kenBurnsIn 12s ease-in-out infinite alternate;
     }
-    button {
-      background: var(--green);
-      border-color: var(--green);
-      color: #fff;
-      font-weight: 600;
+
+    .anim-zoom-out {
+      animation: kenBurnsOut 12s ease-in-out infinite alternate;
+    }
+
+    .anim-pan-right {
+      animation: kenBurnsPanRight 12s ease-in-out infinite alternate;
+    }
+
+    /* Styling khusus range slider agar terasa responsif di sentuhan HP */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
       cursor: pointer;
     }
-    button:hover { background: var(--green-hover); }
-    button.sec { background: #193b5e; border-color: #2c5580; }
-    button.sec:hover { background: #214a75; }
-    button.red { background: #b83b3b; border-color: #c94a4a; }
-    button.red:hover { background: #9e3030; }
-    .grid-main {
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 16px;
-      align-items: start;
+
+    input[type="range"].studio-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1E3A58;
     }
-    @media (max-width: 880px) { .grid-main { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--navy);
-      border: 1px solid var(--navy-border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
+
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #2E9E6B;
+      border: 2px solid #E2E8F0;
+      margin-top: -5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
-    .card h2, .card h3 { margin: 0 0 10px; font-size: 1.02rem; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
-    .row > input, .row > select { flex: 1; min-width: 150px; }
-    .stage-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background: #08162b;
-      border: 1px solid var(--navy-border);
-      border-radius: 12px;
-      padding: 12px;
+
+    input[type="range"].studio-slider::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1E3A58;
     }
-    canvas#videoCanvas {
-      width: 100%;
-      max-width: 340px;
-      aspect-ratio: 9 / 16;
-      border-radius: 14px;
-      background: #071222;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
-      display: block;
+
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #2E9E6B;
+      border: 2px solid #E2E8F0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
-    canvas#videoCanvas.ratio-16-9 { max-width: 100%; aspect-ratio: 16 / 9; }
-    canvas#videoCanvas.ratio-1-1 { max-width: 380px; aspect-ratio: 1 / 1; }
-    .timeline-wrap { width: 100%; margin-top: 10px; }
-    input[type="range"] { width: 100%; padding: 0; accent-color: var(--green); background: transparent; border: 0; }
-    .scene-pills { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; width: 100%; margin-top: 8px; }
-    .scene-pill { padding: 6px 4px; font-size: 0.78rem; text-align: center; background: #163454; border-color: #274f7a; }
-    .scene-pill.active { background: var(--green); border-color: var(--green); }
-    .pill-info {
-      display: inline-block;
-      font-size: 0.75rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #173657;
-      color: #c7dcf2;
-      border: 1px solid #2b547e;
+
+    /* Scrollbar tipis untuk blok kode ekspor JSON / FFmpeg */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-    .pill-info.ig {
-      background: rgba(46, 158, 107, 0.2);
-      border-color: var(--green);
-      color: #8ee6bc;
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0B1D3A;
     }
-    .script-box {
-      background: #08162b;
-      border: 1px solid var(--navy-border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
-      font-size: 0.9rem;
-      line-height: 1.5;
-    }
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-    @media (max-width: 640px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
-    .scene-card {
-      background: #08162b;
-      border: 1px solid var(--navy-border);
-      border-radius: 10px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .scene-card img {
-      width: 100%;
-      aspect-ratio: 9 / 16;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #071222;
-      display: block;
-    }
-    .scene-card .sc-title { font-size: 0.78rem; font-weight: 700; }
-    .scene-card .sc-actions { display: flex; gap: 4px; flex-wrap: wrap; }
-    .scene-card button { padding: 5px 7px; font-size: 0.72rem; flex: 1; }
-    .vault-list { display: grid; gap: 10px; }
-    .vault-item {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: #08162b;
-      border: 1px solid var(--navy-border);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-    .vault-meta strong { display: block; font-size: 0.92rem; }
-    .vault-meta span { font-size: 0.78rem; color: var(--muted); }
-    .hint { font-size: 0.8rem; color: var(--muted); line-height: 1.45; margin-top: 6px; }
-    pre.meta-out {
-      background: #071222;
-      border: 1px solid var(--navy-border);
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 0.78rem;
-      white-space: pre-wrap;
-      max-height: 200px;
-      overflow: auto;
-      margin: 8px 0 0;
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #23415E;
+      border-radius: 9999px;
     }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div class="brand">
-        <img src="./icon.svg" alt="Video Engine" />
-        <div>
-          <h1>Video Engine</h1>
-          <p>Produksi 9 Adegan · Story Instagram (9:16) · Galeri Gambar &amp; Penyimpanan Aset</p>
+
+<body class="min-h-screen bg-navyBase text-slate-100 antialiased selection:bg-emeraldBrand/30 selection:text-white">
+  <!-- Kontainer utama mobile-first dengan batas lebar nyaman di desktop maupun tablet -->
+  <div class="mx-auto flex min-h-screen w-full max-w-xl flex-col px-3.5 py-4 sm:px-5 sm:py-6">
+
+    <!-- 1. TOP HEADER: Judul, Badge Anti-Duplikat Aktif, Durasi/Adegan, & Tombol Generate Video Baru -->
+    <header class="mb-4 rounded-2xl border border-slateLine bg-navyCard p-3.5 shadow-lg shadow-black/25">
+      <div class="flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-emeraldBrand/40 bg-emeraldBrand/15 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-emerald-300">
+                <span class="h-2 w-2 rounded-full bg-emeraldBrand animate-pulse"></span>
+                Anti-Duplikat Aktif
+              </span>
+              <span id="headerStatsBadge" class="rounded-full border border-slateLine bg-navyBase/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+                63d · 9 Adegan · 9:16
+              </span>
+            </div>
+            <h1 class="mt-2 text-lg font-bold tracking-tight text-white sm:text-xl">
+              Studio Psikologi 9 Adegan
+            </h1>
+            <p id="activeTopicSubtitle" class="mt-0.5 text-xs leading-relaxed text-slate-300">
+              Contoh Hasil 1 Video: Kenapa Kita Terlalu Cepat Mengalah di Rumah Setelah Debat Sepele di Kantor
+            </p>
+          </div>
         </div>
-      </div>
-      <div class="header-actions">
-        <span id="pwaStatus" class="pill-info">Mode Browser</span>
-        <button id="installBtn" style="display:none" onclick="installPWA()">Install Aplikasi</button>
+
+        <!-- Baris aksi utama: Tombol Generate Video Baru + Reset Riwayat Anti-Duplikat -->
+        <div class="flex items-center gap-2 pt-0.5">
+          <button
+            id="generateNewBtn"
+            type="button"
+            class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emeraldBrand px-4 py-3 text-sm font-semibold text-white shadow-md shadow-emeraldBrand/25 transition hover:bg-emeraldSoft active:scale-[0.99]"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Generate Video Baru (Anti-Sama)</span>
+          </button>
+
+          <button
+            id="resetHistoryBtn"
+            type="button"
+            title="Reset riwayat sudut pandang yang sudah dipakai"
+            class="rounded-xl border border-slateLine bg-navyBase/90 px-3 py-3 text-xs font-medium text-slate-300 transition hover:border-slate-500 hover:text-white active:scale-[0.99]"
+          >
+            <span id="historyCountLabel">Riwayat: 1</span>
+          </button>
+        </div>
+
+        <!-- Kotak notifikasi status (menggantikan alert/confirm) -->
+        <div id="statusBanner" class="hidden rounded-xl border border-emeraldBrand/35 bg-navyBase/90 px-3 py-2 text-xs text-emerald-200"></div>
       </div>
     </header>
 
-    <div class="grid-main">
-      <div>
-        <div class="card">
-          <h2>Pemutar Hasil Produksi (9 Adegan)</h2>
-          <div class="row">
-            <select id="episodeSelect" onchange="selectEpisode(this.value)"></select>
-            <span id="formatBadge" class="pill-info ig">Story Instagram (9:16 · 1080×1920)</span>
-          </div>
-          <div class="stage-box">
-            <canvas id="videoCanvas" width="1080" height="1920"></canvas>
-            <div class="timeline-wrap">
-              <div class="row" style="justify-content:space-between;margin-bottom:4px">
-                <span id="timeLabel" style="font-size:0.82rem;color:var(--muted)">00:00 / 00:00</span>
-                <span id="sceneLabel" style="font-size:0.82rem;color:#8ee6bc">Adegan 1/9</span>
+    <!-- Navigasi Tab Utama untuk Layar HP Agar Tetap Ringkas & Fokus -->
+    <nav aria-label="Navigasi Studio" class="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl border border-slateLine bg-navyCard p-1.5">
+      <button
+        id="tabPreviewBtn"
+        type="button"
+        data-tab="preview"
+        class="tab-btn flex items-center justify-center gap-1.5 rounded-xl bg-emeraldBrand px-2.5 py-2.5 text-xs font-semibold text-white shadow transition"
+      >
+        <span>Player 9:16</span>
+      </button>
+      <button
+        id="tabScenesBtn"
+        type="button"
+        data-tab="scenes"
+        class="tab-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold text-slate-300 transition hover:bg-navyElevated hover:text-white"
+      >
+        <span>9 Adegan &amp; Skrip</span>
+      </button>
+      <button
+        id="tabExportBtn"
+        type="button"
+        data-tab="export"
+        class="tab-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold text-slate-300 transition hover:bg-navyElevated hover:text-white"
+      >
+        <span>JSON &amp; FFmpeg</span>
+      </button>
+    </nav>
+
+    <!-- PANEL 1: INTERACTIVE 9:16 VIDEO PLAYER STAGE -->
+    <section id="panel-preview" class="tab-panel flex flex-col gap-3.5">
+      <div class="rounded-2xl border border-slateLine bg-navyCard p-3.5 shadow-xl shadow-black/30">
+        <!-- Bingkai Video Vertikal 9:16 -->
+        <div class="mx-auto w-full max-w-[330px] sm:max-w-[360px]">
+          <div
+            id="videoStage"
+            class="relative aspect-[9/16] w-full overflow-hidden rounded-2xl border border-slateLine/90 bg-[#071122] shadow-2xl select-none"
+          >
+            <!-- Canvas prosedural untuk tekstur latar, bayangan, partikel debu cahaya, dan pencahayaan moody -->
+            <canvas
+              id="moodCanvas"
+              class="anim-zoom-in absolute inset-0 h-full w-full object-cover"
+            ></canvas>
+
+            <!-- Lapisan gradien & vignette agar teks mudah dibaca di tengah/bawah layar -->
+            <div
+              class="pointer-events-none absolute inset-0"
+              style="background: radial-gradient(circle at 50% 42%, rgba(7,17,34,0.12) 0%, rgba(7,17,34,0.58) 65%, rgba(4,9,18,0.92) 100%);"
+            ></div>
+
+            <!-- Bar atas di dalam layar video: Indikator Adegan 1/9..9/9 & Timer -->
+            <div class="relative z-10 flex items-center justify-between px-3.5 pt-3.5 text-[11px] font-semibold">
+              <span
+                id="stageSceneBadge"
+                class="rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-white backdrop-blur-sm"
+              >
+                Adegan 1/9
+              </span>
+              <span
+                id="stageTimeBadge"
+                class="rounded-full border border-white/15 bg-black/55 px-2.5 py-1 font-mono text-slate-200 backdrop-blur-sm"
+              >
+                00:00 / 01:03
+              </span>
+            </div>
+
+            <!-- Label mood visual kecil di bagian atas-kiri bawah badge -->
+            <div class="relative z-10 mt-2 flex items-center justify-between px-3.5">
+              <span
+                id="stageMoodTag"
+                class="rounded-md bg-emeraldBrand/25 px-2 py-0.5 text-[10px] font-medium text-emerald-200 backdrop-blur-sm"
+              >
+                Lelah Mental · Senja Sunyi
+              </span>
+              <span
+                id="stageVoiceStatus"
+                class="rounded-md bg-black/45 px-2 py-0.5 text-[10px] font-medium text-slate-300 backdrop-blur-sm"
+              >
+                Suara: Siap
+              </span>
+            </div>
+
+            <!-- Area Subtitle per Frasa di Tengah-Bawah Layar Video -->
+            <div class="pointer-events-none absolute inset-x-0 bottom-[14%] z-20 flex flex-col items-center px-4 text-center">
+              <div
+                id="subtitleBox"
+                class="max-w-[92%] rounded-xl bg-black/65 px-3.5 py-2 text-base font-semibold leading-snug tracking-tight text-white shadow-lg backdrop-blur-[2px] transition-all duration-200 sm:text-[17px]"
+                style="text-shadow: 0 2px 10px rgba(0,0,0,0.95);"
+              >
+                Sering kali kita debat hal kecil di kantor...
               </div>
-              <input id="scrubber" type="range" min="0" max="1000" value="0" oninput="scrubTo(this.value)" />
+              <span id="stageSceneTitleMini" class="mt-2 text-[10px] font-medium uppercase tracking-wider text-slate-300/80">
+                Ketegangan di Meja Kerja
+              </span>
             </div>
-            <div class="scene-pills" id="scenePills"></div>
-            <div class="row" style="margin-top:10px;margin-bottom:0;justify-content:center">
-              <button id="playBtn" onclick="togglePlay()">Putar</button>
-              <button class="sec" onclick="prevScene()">Sebelumnya</button>
-              <button class="sec" onclick="nextScene()">Berikutnya</button>
-              <button class="sec" onclick="speakCurrentScene(true)">Bacakan Skrip</button>
-              <button class="sec" onclick="saveCurrentToVault()">Simpan ke Aset</button>
-              <button class="sec" onclick="exportScenePNG()">Unduh Frame PNG</button>
-            </div>
-          </div>
 
-          <div class="script-box" id="scriptBox"></div>
-          <div class="hint" id="igSafeHint">
-            Zona aman Story Instagram (9:16): area atas (~14%) dan bawah (~18%) dijaga agar tidak tertutup header akun, stiker, atau kolom balasan Story.
+            <!-- Bar progres tipis di bagian paling bawah stage -->
+            <div class="absolute inset-x-0 bottom-0 z-20 h-1 bg-white/15">
+              <div id="stageMiniProgress" class="h-full w-0 bg-emeraldBrand transition-all duration-100"></div>
+            </div>
           </div>
         </div>
 
-        <div class="card">
-          <h3>Galeri Gambar Pendukung 9 Adegan &amp; Upload Kustom</h3>
-          <div class="row" style="margin-bottom:4px">
-            <button class="sec" onclick="rebuildSceneThumbnails()">Segarkan Gambar 9 Adegan</button>
-            <button class="sec" onclick="downloadAllScenePNGs()">Unduh Semua PNG Adegan</button>
+        <!-- Scrubber Waktu & Kontrol Pemutar Video -->
+        <div class="mt-4 space-y-3">
+          <div>
+            <input
+              id="seekSlider"
+              type="range"
+              min="0"
+              max="63"
+              step="0.1"
+              value="0"
+              aria-label="Geser posisi waktu video"
+              class="studio-slider w-full"
+            />
+            <div class="mt-1 flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <span id="currentTimeLabel">00:00</span>
+              <span id="sceneRangeLabel">Adegan 1 (00:00–00:07)</span>
+              <span id="totalDurationLabel">01:03</span>
+            </div>
           </div>
-          <div id="sceneGallery" class="gallery-grid"></div>
-          <div class="hint">
-            Klik <strong>Ganti Foto</strong> di adegan mana pun untuk memakai gambar kustom dari perangkatmu, atau <strong>Pilih</strong> untuk langsung memutar adegan tersebut.
-          </div>
-        </div>
 
-        <div class="card">
-          <h3>Metadata, Chapters &amp; Caption Story/YouTube</h3>
-          <div class="row" style="margin-bottom:0">
-            <button class="sec" onclick="copyMeta()">Salin Judul &amp; Caption</button>
-            <button class="sec" onclick="downloadPlanJSON()">Unduh plan.json</button>
+          <!-- Tombol Play/Pause, Restart, Voiceover TTS, dan Mute/Unmute -->
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <button
+              id="playPauseBtn"
+              type="button"
+              class="flex items-center justify-center gap-2 rounded-xl bg-emeraldBrand px-3 py-3 text-xs font-semibold text-white shadow transition hover:bg-emeraldSoft active:scale-[0.98]"
+            >
+              <svg id="playIcon" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <svg id="pauseIcon" class="hidden h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+              </svg>
+              <span id="playPauseText">Putar Video</span>
+            </button>
+
+            <button
+              id="restartBtn"
+              type="button"
+              class="flex items-center justify-center gap-1.5 rounded-xl border border-slateLine bg-navyBase px-3 py-3 text-xs font-semibold text-slate-200 transition hover:bg-navyElevated active:scale-[0.98]"
+            >
+              <svg class="h-4 w-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5" />
+              </svg>
+              <span>Ulang</span>
+            </button>
+
+            <button
+              id="voiceToggleBtn"
+              type="button"
+              class="flex items-center justify-center gap-1.5 rounded-xl border border-emeraldBrand/50 bg-emeraldBrand/15 px-3 py-3 text-xs font-semibold text-emerald-200 transition hover:bg-emeraldBrand/25 active:scale-[0.98]"
+            >
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
+              </svg>
+              <span id="voiceToggleText">Suara AI: ON</span>
+            </button>
+
+            <button
+              id="muteToggleBtn"
+              type="button"
+              class="flex items-center justify-center gap-1.5 rounded-xl border border-slateLine bg-navyBase px-3 py-3 text-xs font-semibold text-slate-200 transition hover:bg-navyElevated active:scale-[0.98]"
+            >
+              <svg id="unmutedIcon" class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+              </svg>
+              <svg id="mutedIcon" class="hidden h-4 w-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+              </svg>
+              <span id="muteToggleText">Audio Aktif</span>
+            </button>
           </div>
-          <pre class="meta-out" id="metaBox"></pre>
         </div>
       </div>
 
-      <div>
-        <div class="card">
-          <h2>Buat Episode Baru</h2>
-          <div class="row">
-            <input id="topicInput" placeholder="Topik, mis. Overthinking Sebelum Tidur" />
-          </div>
-          <div class="row">
-            <select id="aspectSelect" onchange="applyAspectPreview()">
-              <option value="ig-story" selected>Story Instagram (9:16 · 1080×1920)</option>
-              <option value="9:16">Vertikal Reels/Shorts (9:16 · 720×1280)</option>
-              <option value="1:1">Persegi Feed (1:1 · 1080×1080)</option>
-              <option value="16:9">Landscape YouTube (16:9 · 1280×720)</option>
-            </select>
-            <select id="langSelect">
-              <option value="id" selected>Bahasa Indonesia</option>
-              <option value="en">English</option>
-            </select>
-          </div>
-          <div class="row">
-            <input id="notesInput" placeholder="Catatan gaya / target audiens (opsional)" />
-            <label style="display:flex;align-items:center;gap:6px;font-size:0.86rem">
-              <input id="musicCheck" type="checkbox" checked /> Musik latar
-            </label>
-          </div>
-          <div class="row" style="margin-bottom:0">
-            <button onclick="createNewEpisode()">Generate 9 Adegan &amp; Tampilkan</button>
-          </div>
+      <!-- Ringkasan Narasi Adegan Aktif di Bawah Player -->
+      <div class="rounded-2xl border border-slateLine bg-navyCard p-3.5">
+        <div class="mb-1.5 flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+            Narasi Adegan Aktif
+          </span>
+          <button
+            id="jumpToEditSceneBtn"
+            type="button"
+            class="rounded-lg border border-slateLine bg-navyBase px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-emeraldBrand hover:text-white"
+          >
+            Edit Adegan Ini
+          </button>
         </div>
+        <p id="activeSceneNarrationPreview" class="text-sm leading-relaxed text-slate-200"></p>
+        <p id="activeSceneVisualDirection" class="mt-2 text-xs text-slate-400"></p>
+      </div>
+    </section>
 
-        <div class="card">
-          <div class="row" style="justify-content:space-between">
-            <h2 style="margin:0">Penyimpanan Aset Hasil Produksi</h2>
-            <button class="red" onclick="clearVault()">Kosongkan Aset</button>
+    <!-- PANEL 2: 9-SCENE STORYBOARD & SCRIPT INSPECTOR -->
+    <section id="panel-scenes" class="tab-panel hidden flex-col gap-3">
+      <div class="rounded-2xl border border-slateLine bg-navyCard p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">Storyboard &amp; Skrip 9 Adegan</h2>
+            <p class="text-xs text-slate-300">
+              Ketuk adegan untuk melompat ke waktu tersebut, atau ubah narasi &amp; suasana visual langsung.
+            </p>
           </div>
-          <div id="vaultList" class="vault-list"></div>
-          <div class="hint">
-            Menyimpan riwayat aset ke <code>localStorage</code> serta gambar/media kustom di <code>IndexedDB</code>.
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Generator Skrip AI (Gemini / Groq / Backend API)</h3>
-          <div class="row">
-            <select id="aiProviderSelect" onchange="toggleProviderFields()">
-              <option value="gemini" selected>Google Gemini API</option>
-              <option value="groq">Groq API (OpenAI-compatible)</option>
-              <option value="backend">Backend API (/api/generate)</option>
-            </select>
-          </div>
-          <div class="row" id="apiKeyRow">
-            <input id="apiKeyInput" type="password" placeholder="Tempel API Key (Gemini AIza... atau Groq gsk_...)" />
-            <button class="sec" onclick="saveAiConfig()">Simpan Key</button>
-          </div>
-          <div class="row" id="backendUrlRow" style="display:none">
-            <input id="apiBaseInput" placeholder="URL Backend API, mis. https://api.domainkamu.com" />
-            <button class="sec" onclick="saveAiConfig()">Simpan URL</button>
-          </div>
-          <div class="hint" id="apiStatusText">
-            Jika API Key diisi, episode baru akan membuat 9 adegan skrip otomatis berurutan (hook, masalah, dampak, solusi, aksi). Jika kosong, tetap memakai template 9 tahap bervariasi tanpa pengulangan kalimat yang sama.
-          </div>
+          <span id="scenesTotalBadge" class="shrink-0 rounded-lg bg-navyBase px-2.5 py-1 text-xs font-semibold text-emerald-300">
+            63s Total
+          </span>
         </div>
       </div>
-    </div>
+
+      <!-- Daftar 9 Kartu Adegan -->
+      <div id="scenesListContainer" class="flex flex-col gap-2.5"></div>
+    </section>
+
+    <!-- PANEL 3: EXPORT JSON STORYBOARD & TERMUX / FFMPEG SNIPPET -->
+    <section id="panel-export" class="tab-panel hidden flex-col gap-3.5">
+      <!-- Blok JSON Storyboard -->
+      <div class="rounded-2xl border border-slateLine bg-navyCard p-3.5">
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">JSON Storyboard (9 Adegan)</h2>
+            <p class="text-xs text-slate-400">Struktur data adegan, durasi, frasa subtitle, dan mood visual.</p>
+          </div>
+          <button
+            id="copyJsonBtn"
+            type="button"
+            class="shrink-0 rounded-xl bg-emeraldBrand px-3 py-2 text-xs font-semibold text-white transition hover:bg-emeraldSoft active:scale-[0.98]"
+          >
+            Salin JSON
+          </button>
+        </div>
+        <pre
+          id="jsonExportBox"
+          class="custom-scroll max-h-60 overflow-auto rounded-xl border border-slateLine bg-navyBase p-3 font-mono text-[11px] leading-relaxed text-emerald-200"
+        ></pre>
+      </div>
+
+      <!-- Blok Perintah Termux / FFmpeg 1080x1920 -->
+      <div class="rounded-2xl border border-slateLine bg-navyCard p-3.5">
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">Perintah Termux &amp; FFmpeg (1080×1920)</h2>
+            <p class="text-xs text-slate-400">Perakitan video vertikal 9:16 dengan slow zoom, vignette &amp; subtitle.</p>
+          </div>
+          <button
+            id="copyFfmpegBtn"
+            type="button"
+            class="shrink-0 rounded-xl border border-emeraldBrand/60 bg-emeraldBrand/15 px-3 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emeraldBrand/25 active:scale-[0.98]"
+          >
+            Salin Script
+          </button>
+        </div>
+        <pre
+          id="ffmpegExportBox"
+          class="custom-scroll max-h-64 overflow-auto rounded-xl border border-slateLine bg-navyBase p-3 font-mono text-[11px] leading-relaxed text-slate-200"
+        ></pre>
+      </div>
+    </section>
+
   </div>
 
-  <input id="customImgPicker" type="file" accept="image/*" style="display:none" onchange="onCustomImagePicked(event)" />
-
+  <!-- SCRIPT APLIKASI UTAMA -->
   <script>
-    const ASPECT_CONFIG = {
-      "ig-story": { label: "Story Instagram (9:16 · 1080×1920)", w: 1080, h: 1920, isStory: true, cssClass: "" },
-      "9:16":     { label: "Vertikal (9:16 · 720×1280)", w: 720, h: 1280, isStory: false, cssClass: "" },
-      "1:1":      { label: "Persegi Feed (1:1 · 1080×1080)", w: 1080, h: 1080, isStory: false, cssClass: "ratio-1-1" },
-      "16:9":     { label: "Landscape (16:9 · 1280×720)", w: 1280, h: 720, isStory: false, cssClass: "ratio-16-9" }
+    /**
+     * Preset suasana visual (mood) yang tersedia untuk tiap adegan.
+     * Digunakan oleh canvas prosedural, animasi zoom/pan, dan ekspor FFmpeg.
+     */
+    const VISUAL_MOODS = {
+      work_tension: {
+        label: 'Meja Kerja · Tekanan Sunyi',
+        bgTop: '#0E243B',
+        bgBottom: '#07111F',
+        accent: '#3B82F6',
+        secondary: '#1E3A5F',
+        animClass: 'anim-zoom-in',
+        shapeType: 'horizon_bars',
+      },
+      home_threshold: {
+        label: 'Pintu Rumah · Menurunkan Guard',
+        bgTop: '#16283C',
+        bgBottom: '#08101C',
+        accent: '#2E9E6B',
+        secondary: '#1B4332',
+        animClass: 'anim-zoom-out',
+        shapeType: 'door_light',
+      },
+      bandwidth_drain: {
+        label: 'Baterai Mental · Terkuras Habis',
+        bgTop: '#1A2238',
+        bgBottom: '#070B14',
+        accent: '#64748B',
+        secondary: '#1E293B',
+        animClass: 'anim-pan-right',
+        shapeType: 'wave_decay',
+      },
+      quiet_dinner: {
+        label: 'Ruang Makan · Diam yang Berat',
+        bgTop: '#12263A',
+        bgBottom: '#060E18',
+        accent: '#38BDF8',
+        secondary: '#0F2A43',
+        animClass: 'anim-zoom-in',
+        shapeType: 'lamp_cone',
+      },
+      emotional_spillover: {
+        label: 'Refleksi · Luka Lama Terpancing',
+        bgTop: '#1B2436',
+        bgBottom: '#080C14',
+        accent: '#2E9E6B',
+        secondary: '#16382C',
+        animClass: 'anim-zoom-out',
+        shapeType: 'ripple_rings',
+      },
+      calm_reframe: {
+        label: 'Jendela Malam · Jeda & Pulih',
+        bgTop: '#0F2A43',
+        bgBottom: '#061120',
+        accent: '#34D399',
+        secondary: '#143D32',
+        animClass: 'anim-pan-right',
+        shapeType: 'window_glow',
+      },
     };
 
-    const PRESET_EPISODES = [
+    /**
+     * Contoh bawaan yang langsung siap diputar saat dashboard dibuka:
+     * Topik: "Kenapa Kita Terlalu Cepat Mengalah di Rumah Setelah Debat Sepele di Kantor"
+     * Total durasi: 63 detik (9 adegan).
+     */
+    const INITIAL_SAMPLE_PROJECT = {
+      id: 'sample-debat-kantor-mengalah-di-rumah',
+      angleKey: 'angle_debat_kantor_mengalah_di_rumah',
+      title: 'Kenapa Kita Terlalu Cepat Mengalah di Rumah Setelah Debat Sepele di Kantor',
+      category: 'Psikologi Kerja & Rumah',
+      scenes: [
+        {
+          scene: 1,
+          title: 'Debat Kecil yang Menguras Energi',
+          duration: 7,
+          mood: 'work_tension',
+          visualDirection: 'Bayangan garis meja kerja dengan cahaya biru dingin, zoom masuk perlahan.',
+          narration: 'Sering kali perdebatan kecil yang tidak selesai di kantor membuat kita terlalu lelah untuk berargumen di rumah.',
+        },
+        {
+          scene: 2,
+          title: 'Bandwidth Mental yang Menipis',
+          duration: 7,
+          mood: 'bandwidth_drain',
+          visualDirection: 'Gelombang tipis meredup pada latar gelap kebiruan, gerakan geser ke kanan.',
+          narration: 'Secara psikologis, kapasitas mental harian kita terbatas. Saat energi habis untuk menahan diri di kerjaan, sisa tenaganya menipis.',
+        },
+        {
+          scene: 3,
+          title: 'Mengalah Bukan Berarti Legawa',
+          duration: 7,
+          mood: 'home_threshold',
+          visualDirection: 'Cahaya tipis dari celah pintu di ruangan gelap, zoom keluar perlahan.',
+          narration: 'Ketika kita bilang ya sudah atau mengalah di rumah, sering kali itu bukan karena ikhlas, melainkan karena kehabisan daya.',
+        },
+        {
+          scene: 4,
+          title: 'Spillover Emosi ke Ruang Keluarga',
+          duration: 7,
+          mood: 'emotional_spillover',
+          visualDirection: 'Riak lingkaran konsentris lembut di permukaan gelap, zoom keluar halus.',
+          narration: 'Ketegangan yang belum tuntas di tempat kerja punya kecenderungan merembes ke percakapan sehari-hari bersama orang terdekat.',
+        },
+        {
+          scene: 5,
+          title: 'Diam yang Disalahartikan',
+          duration: 7,
+          mood: 'quiet_dinner',
+          visualDirection: 'Kerucut cahaya lampu meja redup dengan siluet tenang, zoom masuk pelan.',
+          narration: 'Sikap diam atau cepat mengalah sering disangka acuh, padahal tubuh sedang berusaha mencegah konflik baru.',
+        },
+        {
+          scene: 6,
+          title: 'Menghindari Gesekan Beruntun',
+          duration: 7,
+          mood: 'work_tension',
+          visualDirection: 'Garis horison bertingkat dengan bayangan tegas dan pencahayaan rendah.',
+          narration: 'Otak memilih jalan paling hemat energi agar tidak harus menjelaskan ulang perasaan yang sama dua kali dalam sehari.',
+        },
+        {
+          scene: 7,
+          title: 'Jeda Transisi Sebelum Pulang',
+          duration: 7,
+          mood: 'calm_reframe',
+          visualDirection: 'Bingkai jendela malam dengan cahaya hijau zamrud lembut, pan perlahan.',
+          narration: 'Memberi jeda sepuluh menit setelah jam kerja membantu memisahkan urusan kantor sebelum masuk ke ruang keluarga.',
+        },
+        {
+          scene: 8,
+          title: 'Komunikasi Jujur Tanpa Menyalahkan',
+          duration: 7,
+          mood: 'home_threshold',
+          visualDirection: 'Pancaran cahaya hangat-redup di sudut ruang hening, zoom keluar lembut.',
+          narration: 'Mengatakan bahwa kita sedang capek dan butuh waktu sebentar jauh lebih menenangkan daripada pura-pura baik-baik saja.',
+        },
+        {
+          scene: 9,
+          title: 'Penutup Reflektif',
+          duration: 7,
+          mood: 'calm_reframe',
+          visualDirection: 'Nuansa tenang berpendar pelan dengan vignette lembut hingga akhir adegan.',
+          narration: 'Rumah seharusnya menjadi tempat memulihkan diri, bukan tempat menanggung sisa lelah yang tidak sempat diselesaikan.',
+        },
+      ],
+    };
+
+    /**
+     * Bank sudut pandang harian unik (kerja & rumah) untuk mesin Anti-Duplikat.
+     * Setiap kali tombol "Generate Video Baru (Anti-Sama)" diklik, sistem memilih sudut pandang
+     * yang belum pernah dipakai di localStorage dan merakit skrip 9 adegan baru (total >= 60 detik).
+     */
+    const UNIQUE_DAILY_ANGLES = [
       {
-        id: "ep-hypervigilance-ig",
-        title: "Kenapa Tubuh Ikut Tegang Saat Diberi Nasihat?",
-        topic: "Hypervigilance & Luka Lama",
-        aspect: "ig-story",
-        lang: "id",
-        music: true,
-        tags: ["psikologi", "storyinstagram", "kesehatanmental", "hypervigilance", "refleksidiri"],
-        description: "Penjelasan singkat mengapa otak dan tubuh merespons nasihat atau kritik ringan dengan mode waspada tinggi akibat pengalaman masa lalu.\n\nSimpan & bagikan Story ini ke teman yang butuh sudut pandang baru.",
-        scenes: [
-          { heading: "Mode Waspada Aktif", narration: "Terkadang kalimat biasa terasa seperti ancaman bagi sistem saraf kita.", query: "shield alert", icon: "shield", bubble: "Hati-hati, ini ancaman!" },
-          { heading: "Alarm Masa Lalu", narration: "Otak menyimpan pola tegang dari situasi ketika kita dulu disalahkan.", query: "brain memory", icon: "brain", bubble: "Pola lama aktif" },
-          { heading: "Nasihat vs Serangan", narration: "Secara logika niatnya membantu, namun tubuh membaca nadanya secara defensif.", query: "split balance", icon: "scale", bubble: "Niat baik vs waspada" },
-          { heading: "Jantung Berdebar", narration: "Bahu naik dan napas memendek sebelum kita sempat berpikir jernih.", query: "heartbeat pulse", icon: "heart", bubble: "Tubuh ikut menegang" },
-          { heading: "Bukan Salah Kamu", narration: "Respons ini adalah mekanisme bertahan hidup yang pernah melindungi kamu.", query: "support hand", icon: "shield", bubble: "Mode bertahan hidup" },
-          { heading: "Jeda 3 Detik", narration: "Tarik napas pelan sebelum membalas agar otak rasional kembali memimpin.", query: "breath calm", icon: "spark", bubble: "Tarik napas pelan..." },
-          { heading: "Pisahkan Fakta & Luka", narration: "Tanyakan pada diri sendiri: apakah bahayanya nyata sekarang atau sekadar gema?", query: "mirror reflection", icon: "eye", bubble: "Fakta atau gema?" },
-          { heading: "Batasan Sehat", narration: "Kamu berhak meminta cara komunikasi yang lebih lembut dan jelas.", query: "boundary gate", icon: "shield", bubble: "Batas komunikasi sehat" },
-          { heading: "Langkah Kecil Hari Ini", narration: "Mulai kenali pemicunya pelan-pelan tanpa menghakimi diri sendiri.", query: "growth sprout", icon: "spark", bubble: "Pelan-pelan pulih" }
-        ]
+        angleKey: 'angle_perfeksionis_di_kantor_kaku_di_rumah',
+        title: 'Kenapa Terlalu Perfeksionis di Kantor Bikin Sulit Santai di Rumah',
+        category: 'Perfeksionisme & Relaksasi',
+        beats: [
+          { mood: 'work_tension', sec: 7, dir: 'Garis kisi presisi dengan nuansa biru gelap, zoom masuk perlahan.', text: 'Standar tinggi di kantor sering melatih kita untuk terus mengoreksi kesalahan, bahkan hal-hal kecil.' },
+          { mood: 'bandwidth_drain', sec: 7, dir: 'Grafik energi menurun perlahan di latar gelap, pan ke kanan.', text: 'Masalahnya, mode waspada dan serba ingin benar itu tidak otomatis mati saat jam pulang berbunyi.' },
+          { mood: 'quiet_dinner', sec: 7, dir: 'Cahaya lampu redup menyorot meja hening, zoom masuk halus.', text: 'Di rumah, kebiasaan menuntut kesempurnaan bisa muncul dalam bentuk kritik kecil yang tidak disadari.' },
+          { mood: 'emotional_spillover', sec: 7, dir: 'Riak melingkar pada permukaan gelap, zoom keluar pelan.', text: 'Orang di sekitar bisa merasa selalu dinilai, sementara kita sendiri ikut lelah menjaga standar yang terlalu kaku.' },
+          { mood: 'home_threshold', sec: 7, dir: 'Cahaya lembut menembus bayangan gelap, zoom keluar perlahan.', text: 'Rumah bukan ruang evaluasi kinerja, melainkan tempat manusia berhak melakukan kesalahan tanpa takut dinilai.' },
+          { mood: 'work_tension', sec: 7, dir: 'Garis horison tenang dengan bayangan lembut, zoom masuk pelan.', text: 'Menurunkan standar dari sempurna menjadi cukup baik di luar jam kerja adalah bentuk perawatan diri.' },
+          { mood: 'calm_reframe', sec: 7, dir: 'Cahaya jendela malam yang teduh, pan perlahan.', text: 'Coba sadari kapan pikiran mulai mengoreksi hal remeh di rumah, lalu tarik napas sebelum bereaksi.' },
+          { mood: 'home_threshold', sec: 7, dir: 'Bayangan hangat-redup di sudut ruangan, zoom keluar halus.', text: 'Kehangatan hubungan tumbuh dari penerimaan, bukan dari ketepatan yang dipaksakan terus-menerus.' },
+          { mood: 'calm_reframe', sec: 7, dir: 'Nuansa tenang berpendar pelan dengan vignette gelap.', text: 'Tidak apa-apa untuk tidak sempurna. Yang penting kita hadir dengan hati yang cukup lapang.' },
+        ],
       },
       {
-        id: "ep-daydreaming-ig",
-        title: "Melamun Berlebihan: Pelarian atau Sinyal Lelah?",
-        topic: "Maladaptive Daydreaming & Fokus",
-        aspect: "ig-story",
-        lang: "id",
-        music: true,
-        tags: ["mindfulness", "fokus", "psikologipopuler", "storyig", "selfcare"],
-        description: "Mengapa pikiran mudah melayang jauh ke skenario imajinasi saat tugas menumpuk atau emosi terasa penuh.\n\nTulis pengalamanmu di balasan Story.",
-        scenes: [
-          { heading: "Dunia di Kepala", narration: "Saat realita terasa berat, imajinasi menawarkan ruang yang terasa aman.", query: "cosmos dream", icon: "spark", bubble: "Ruang aman di kepala" },
-          { heading: "Pemicu Kelelahan", narration: "Mental yang kelelahan lebih cepat mencari distraksi daripada menyelesaikannya.", query: "battery low", icon: "brain", bubble: "Energi mental menipis" },
-          { heading: "Skrip Tanpa Akhir", narration: "Satu skenario bisa berulang puluhan menit tanpa menghasilkan aksi nyata.", query: "loop clock", icon: "eye", bubble: "Berputar tanpa akhir" },
-          { heading: "Dopamin Instan", narration: "Fantasi memberi rasa lega cepat tanpa risiko kegagalan di dunia nyata.", query: "sparkle focus", icon: "spark", bubble: "Lega sesaat" },
-          { heading: "Dampak ke Hari Ini", narration: "Tugas tertunda menumpuk dan memicu rasa bersalah setelahnya.", query: "task list", icon: "scale", bubble: "Tugas ikut tertunda" },
-          { heading: "Jangkar ke Ruangan", narration: "Sebutkan tiga benda yang benar-benar terlihat di sekitar kamu saat ini.", query: "grounding view", icon: "eye", bubble: "Kembali ke sekitar" },
-          { heading: "Target 5 Menit", narration: "Kerjakan satu langkah paling kecil saja sebelum kembali melamun.", query: "step timer", icon: "spark", bubble: "Mulai 5 menit saja" },
-          { heading: "Empati Pada Diri", narration: "Mengurangi melamun butuh latihan bertahap, bukan paksaan keras.", query: "warm heart", icon: "heart", bubble: "Lembut pada diri" },
-          { heading: "Kembali Hadir", narration: "Satu langkah kecil hari ini sudah cukup untuk menggerakkan arah.", query: "sunrise path", icon: "spark", bubble: "Fokus kembali hadir" }
-        ]
-      }
+        angleKey: 'angle_sungkan_minta_tolong_di_rumah_dan_kantor',
+        title: 'Mengapa Kita Sering Sungkan Meminta Bantuan Sampai Tumbang Sendiri',
+        category: 'Batas Diri & Beban Ganda',
+        beats: [
+          { mood: 'bandwidth_drain', sec: 7, dir: 'Tekstur gelombang melemah dengan pencahayaan redup, pan ke kanan.', text: 'Banyak orang terbiasa memikul beban sendirian karena merasa meminta tolong berarti merepotkan.' },
+          { mood: 'work_tension', sec: 7, dir: 'Garis struktur tegas di latar biru tua, zoom masuk pelan.', text: 'Di lingkungan kerja, rasa sungkan sering membuat tugas menumpuk sementara rekan lain mengira semuanya aman.' },
+          { mood: 'emotional_spillover', sec: 7, dir: 'Lingkaran riak halus pada latar gelap, zoom keluar pelan.', text: 'Saat kelelahan memuncak, rasa kesal muncul bukan karena orang lain jahat, melainkan karena kita tidak pernah bersuara.' },
+          { mood: 'quiet_dinner', sec: 7, dir: 'Sorot cahaya redup di ruang sunyi, zoom masuk halus.', text: 'Pola yang sama juga sering terjadi di rumah, saat urusan domestik dipikul diam-diam hingga memicu rasa tertekan.' },
+          { mood: 'home_threshold', sec: 7, dir: 'Cahaya tipis di balik bayangan lembut, zoom keluar perlahan.', text: 'Meminta bantuan bukanlah tanda lemah; itu cara sehat untuk menjaga batas kemampuan diri.' },
+          { mood: 'calm_reframe', sec: 7, dir: 'Pancaran cahaya jendela malam yang tenang, pan perlahan.', text: 'Orang lain tidak selalu bisa membaca isi pikiran kita tanpa komunikasi yang jelas dan terbuka.' },
+          { mood: 'work_tension', sec: 7, dir: 'Garis horison gelap dengan aksen lembut, zoom masuk pelan.', text: 'Mulai dari permintaan kecil yang spesifik membuat proses berbagi peran terasa jauh lebih wajar.' },
+          { mood: 'home_threshold', sec: 7, dir: 'Bayangan tenang dalam cahaya redup, zoom keluar halus.', text: 'Hubungan yang sehat memberi ruang untuk saling menopang, bukan saling menebak dalam diam.' },
+          { mood: 'calm_reframe', sec: 7, dir: 'Nuansa hening dengan vignette lembut hingga akhir.', text: 'Kamu tidak harus selalu kuat sendirian. Berbagi beban juga bagian dari merawat diri.' },
+        ],
+      },
+      {
+        angleKey: 'angle_overthinking_malam_hari_karena_pekerjaan',
+        title: 'Kenapa Pikiran Kerja Sering Terbawa Saat Kepala Menyentuh Bantal',
+        category: 'Regulasi Pikiran & Istirahat',
+        beats: [
+          { mood: 'quiet_dinner', sec: 7, dir: 'Cahaya remang malam dengan bayangan tenang, zoom masuk pelan.', text: 'Tubuh mungkin sudah berada di kamar, tetapi pikiran masih memutar ulang rapat atau pesan yang belum terjawab.' },
+          { mood: 'work_tension', sec: 7, dir: 'Garis geometris redup dengan nuansa biru dalam, zoom masuk halus.', text: 'Secara psikologis, otak berusaha menyelesaikan ketidakpastian agar merasa punya kendali atas hari esok.' },
+          { mood: 'bandwidth_drain', sec: 7, dir: 'Gelombang melemah perlahan di latar gelap, pan ke kanan.', text: 'Sayangnya, memikirkan masalah kerja larut malam jarang memberi solusi baru—yang ada justru tidur makin dangkal.' },
+          { mood: 'emotional_spillover', sec: 7, dir: 'Riak pelan di permukaan gelap, zoom keluar perlahan.', text: 'Kurang tidur membuat emosi keesokan harinya lebih sensitif saat menghadapi dinamika keluarga di rumah.' },
+          { mood: 'calm_reframe', sec: 7, dir: 'Cahaya jendela malam yang menenangkan, pan perlahan.', text: 'Menuliskan dua atau tiga poin prioritas esok hari sebelum tidur membantu otak melepaskan beban sementara.' },
+          { mood: 'home_threshold', sec: 7, dir: 'Cahaya lembut di ruang gelap, zoom keluar halus.', text: 'Memberi tanda batas akhir hari membantu sistem saraf beralih dari mode siaga ke mode pulih.' },
+          { mood: 'quiet_dinner', sec: 7, dir: 'Sorot lampu redup yang hening, zoom masuk pelan.', text: 'Tidak semua hal harus diselesaikan malam ini; sebagian memang layak menunggu pagi dengan kepala segar.' },
+          { mood: 'calm_reframe', sec: 7, dir: 'Nuansa malam dengan aksen hijau zamrud halus, pan perlahan.', text: 'Istirahat yang cukup adalah fondasi agar kita bisa bersikap lebih sabar di kantor maupun di rumah.' },
+          { mood: 'home_threshold', sec: 7, dir: 'Vignette gelap lembut dengan cahaya penutup yang tenang.', text: 'Malam ini bukan waktu untuk bekerja lagi. Izinkan pikiranmu beristirahat dengan layak.' },
+        ],
+      },
+      {
+        angleKey: 'angle_sulit_bilang_tidak_dan_rasa_bersalah',
+        title: 'Rasa Bersalah Saat Bilang Tidak: Akarnya di Kerja dan Keluarga',
+        category: 'Batas Sehat & Rasa Bersalah',
+        beats: [
+          { mood: 'work_tension', sec: 7, dir: 'Garis tegas bernuansa biru gelap, zoom masuk pelan.', text: 'Banyak dari kita merasa cemas atau bersalah hanya karena menolak ajakan lembur atau tugas tambahan.' },
+          { mood: 'bandwidth_drain', sec: 7, dir: 'Gelombang tipis di latar gelap, pan ke kanan.', text: 'Ketika kata tidak terasa sulit diucapkan, jadwal kita mudah penuh oleh kewajiban yang menguras waktu pribadi.' },
+          { mood: 'emotional_spillover', sec: 7, dir: 'Riak melingkar lembut pada latar gelap, zoom keluar pelan.', text: 'Akibatnya, waktu bersama keluarga tersisa hanya saat fisik sudah terlalu letih untuk benar-benar hadir.' },
+          { mood: 'quiet_dinner', sec: 7, dir: 'Cahaya lampu redup di ruang hening, zoom masuk halus.', text: 'Di rumah pun rasa sungkan yang sama bisa membuat kita menyetujui banyak hal meski hati sedang menolak.' },
+          { mood: 'home_threshold', sec: 7, dir: 'Cahaya lembut menembus bayangan, zoom keluar perlahan.', text: 'Menolak satu hal berarti memberi ruang pada hal lain yang memang lebih penting untuk dijaga.' },
+          { mood: 'calm_reframe', sec: 7, dir: 'Cahaya jendela malam yang tenang, pan perlahan.', text: 'Kalimat penolakan yang sopan dan jujur jauh lebih sehat daripada janji yang dipenuhi dengan keterpaksaan.' },
+          { mood: 'work_tension', sec: 7, dir: 'Garis horison tenang dengan bayangan halus, zoom masuk pelan.', text: 'Rasa bersalah saat mulai menetapkan batas itu wajar di awal, karena sistem lama sedang beradaptasi.' },
+          { mood: 'home_threshold', sec: 7, dir: 'Bayangan tenang dalam cahaya redup, zoom keluar halus.', text: 'Dengan batas yang jelas, kita bisa memberikan perhatian yang lebih utuh saat memang memilih untuk hadir.' },
+          { mood: 'calm_reframe', sec: 7, dir: 'Nuansa tenang berpendar pelan dengan vignette lembut.', text: 'Berkata tidak dengan tenang bukan berarti egois. Itu cara menjaga diri agar tetap waras dan hangat.' },
+        ],
+      },
+      {
+        angleKey: 'angle_imposter_feeling_dan_tekanan_peran_ganda',
+        title: 'Merasa Tidak Cukup Mumpuni Saat Menjalani Banyak Peran Sekaligus',
+        category: 'Identitas Peran & Kepercayaan Diri',
+        beats: [
+          { mood: 'work_tension', sec: 7, dir: 'Garis struktur redup bernuansa biru tua, zoom masuk pelan.', text: 'Ada hari-hari ketika kita merasa tertinggal dibanding orang lain, seolah semua orang lebih siap menghadapi tuntutan kerja.' },
+          { mood: 'bandwidth_drain', sec: 7, dir: 'Gelombang melemah perlahan di latar gelap, pan ke kanan.', text: 'Beban itu makin terasa saat kita juga memegang peran penting di rumah, entah sebagai anak, pasangan, atau orang tua.' },
+          { mood: 'emotional_spillover', sec: 7, dir: 'Riak lingkaran konsentris lembut, zoom keluar pelan.', text: 'Perbandingan terus-menerus sering membuat kita meragukan usaha sendiri, padahal proses tiap orang berbeda.' },
+          { mood: 'quiet_dinner', sec: 7, dir: 'Cahaya lampu meja yang redup, zoom masuk halus.', text: 'Di rumah, rasa ragu pada diri sendiri kadang membuat kita lebih mudah tersinggung saat ada saran sederhana.' },
+          { mood: 'home_threshold', sec: 7, dir: 'Cahaya lembut pada latar gelap, zoom keluar perlahan.', text: 'Tidak harus menguasai segalanya sekaligus untuk menjadi pribadi yang cukup dan berarti.' },
+          { mood: 'calm_reframe', sec: 7, dir: 'Pancaran cahaya jendela malam yang teduh, pan perlahan.', text: 'Lihat kembali langkah-langkah kecil yang sudah berhasil dilewati minggu ini tanpa meremehkannya.' },
+          { mood: 'work_tension', sec: 7, dir: 'Garis horison gelap dengan bayangan tenang, zoom masuk pelan.', text: 'Belajar di tengah jalan adalah bagian normal dari pertumbuhan, bukan bukti bahwa kita tidak layak berada di sana.' },
+          { mood: 'home_threshold', sec: 7, dir: 'Bayangan hangat-redup yang menenangkan, zoom keluar halus.', text: 'Di rumah, nilai diri kita tidak diukur dari pencapaian angka, melainkan dari ketulusan untuk terus belajar.' },
+          { mood: 'calm_reframe', sec: 7, dir: 'Nuansa tenang berpendar pelan hingga akhir adegan.', text: 'Kamu sudah berjalan cukup jauh hari ini. Hargai prosesmu, sekecil apa pun langkahnya.' },
+        ],
+      },
+      {
+        angleKey: 'angle_reaktif_emosi_karena_lelah_terakumulasi',
+        title: 'Kenapa Hal Sepele Bisa Memicu Reaksi Berlebihan Setelah Hari Panjang',
+        category: 'Regulasi Emosi Sehari-Hari',
+        beats: [
+          { mood: 'bandwidth_drain', sec: 7, dir: 'Gelombang halus di latar gelap, pan ke kanan.', text: 'Reaksi emosi yang terasa berlebihan sering kali bukan dipicu oleh satu kejadian tunggal, melainkan akumulasi.' },
+          { mood: 'work_tension', sec: 7, dir: 'Garis horison bertingkat dengan nuansa biru gelap, zoom masuk pelan.', text: 'Sepanjang hari di tempat kerja, kita mungkin menahan banyak hal kecil agar suasana tetap kondusif.' },
+          { mood: 'emotional_spillover', sec: 7, dir: 'Riak melingkar pada latar gelap, zoom keluar pelan.', text: 'Ketika gelas emosi sudah hampir penuh, satu tetes kecil di rumah bisa terasa seperti meluap.' },
+          { mood: 'quiet_dinner', sec: 7, dir: 'Sorot lampu redup pada ruang hening, zoom masuk halus.', text: 'Suara piring, pertanyaan singkat, atau rencana yang berubah mendadak tiba-tiba terasa jauh lebih berat.' },
+          { mood: 'home_threshold', sec: 7, dir: 'Cahaya lembut menembus bayangan gelap, zoom keluar perlahan.', text: 'Menyadari bahwa kita sedang lelah memberi ruang untuk berhenti sejenak sebelum mengucapkan kata yang menyakitkan.' },
+          { mood: 'calm_reframe', sec: 7, dir: 'Cahaya jendela malam yang tenang, pan perlahan.', text: 'Mengambil jeda beberapa menit untuk minum air dan mengatur napas membantu menurunkan intensitas reaksi.' },
+          { mood: 'work_tension', sec: 7, dir: 'Garis geometris redup dengan aksen tenang, zoom masuk pelan.', text: 'Mengelola emosi bukan berarti tidak pernah kesal, melainkan memilih cara merespons yang tidak merusak.' },
+          { mood: 'home_threshold', sec: 7, dir: 'Bayangan tenang dalam cahaya redup, zoom keluar halus.', text: 'Memperbaiki nada bicara setelah sempat terpancing adalah tanda kedewasaan yang patut dihargai.' },
+          { mood: 'calm_reframe', sec: 7, dir: 'Nuansa tenang berpendar pelan dengan vignette lembut.', text: 'Setiap hari adalah latihan memahami diri. Jeda kecil hari ini bisa menyelamatkan banyak kehangatan.' },
+        ],
+      },
     ];
 
-    const STORE_KEY = "video_engine_episodes_gh_v1";
-    const VAULT_KEY = "video_engine_vault_meta_gh_v1";
-    const API_KEY = "video_engine_api_base_gh_v1";
-    const SCENE_DUR = 4.5;
+    /**
+     * Kunci penyimpanan localStorage untuk menjaga riwayat sudut pandang agar tidak berulang.
+     */
+    const STORAGE_KEY_USED_ANGLES = 'psi9_used_angles_v1';
+    const STORAGE_KEY_COUNTER = 'psi9_generated_counter_v1';
 
-    let episodes = [];
-    let currentEp = null;
-    let sceneIdx = 0;
-    let sceneProgress = 0;
-    let isPlaying = false;
-    let lastTs = 0;
-    let audioCtx = null;
-    let musicGain = null;
-    let deferredPrompt = null;
-    let pendingUploadSceneIdx = null;
-    const customSceneImages = {};
-    const sceneThumbDataUrls = {};
+    /**
+     * State aplikasi terpusat.
+     */
+    const state = {
+      project: JSON.parse(JSON.stringify(INITIAL_SAMPLE_PROJECT)),
+      isPlaying: false,
+      currentTime: 0, // detik (0 hingga totalDuration)
+      voiceEnabled: true,
+      isMuted: false,
+      activeTab: 'preview',
+      lastSpokenSceneIndex: -1,
+      usedAngles: [],
+      generationCounter: 1,
+    };
 
-    function drawRoundRectPath(ctx, x, y, w, h, r) {
-      const rad = Math.max(0, Math.min(r, w / 2, h / 2));
-      ctx.beginPath();
-      ctx.moveTo(x + rad, y);
-      ctx.lineTo(x + w - rad, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
-      ctx.lineTo(x + w, y + h - rad);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
-      ctx.lineTo(x + rad, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
-      ctx.lineTo(x, y + rad);
-      ctx.quadraticCurveTo(x, y, x + rad, y);
-      ctx.closePath();
-    }
+    // Referensi elemen DOM
+    const els = {
+      headerStatsBadge: document.getElementById('headerStatsBadge'),
+      activeTopicSubtitle: document.getElementById('activeTopicSubtitle'),
+      generateNewBtn: document.getElementById('generateNewBtn'),
+      resetHistoryBtn: document.getElementById('resetHistoryBtn'),
+      historyCountLabel: document.getElementById('historyCountLabel'),
+      statusBanner: document.getElementById('statusBanner'),
 
-    function openIDB() {
-      return new Promise((resolve, reject) => {
-        if (!("indexedDB" in window)) return resolve(null);
-        const req = indexedDB.open("VideoEngineGHDB", 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains("customImages")) {
-            db.createObjectStore("customImages");
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
+      tabButtons: document.querySelectorAll('.tab-btn'),
+      panels: {
+        preview: document.getElementById('panel-preview'),
+        scenes: document.getElementById('panel-scenes'),
+        export: document.getElementById('panel-export'),
+      },
 
-    async function saveCustomImageIDB(key, dataUrl) {
-      const db = await openIDB().catch(() => null);
-      if (!db) return;
-      return new Promise((resolve) => {
-        const tx = db.transaction("customImages", "readwrite");
-        tx.objectStore("customImages").put(dataUrl, key);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
-    }
+      videoStage: document.getElementById('videoStage'),
+      moodCanvas: document.getElementById('moodCanvas'),
+      stageSceneBadge: document.getElementById('stageSceneBadge'),
+      stageTimeBadge: document.getElementById('stageTimeBadge'),
+      stageMoodTag: document.getElementById('stageMoodTag'),
+      stageVoiceStatus: document.getElementById('stageVoiceStatus'),
+      subtitleBox: document.getElementById('subtitleBox'),
+      stageSceneTitleMini: document.getElementById('stageSceneTitleMini'),
+      stageMiniProgress: document.getElementById('stageMiniProgress'),
 
-    async function loadAllCustomImagesIDB() {
-      const db = await openIDB().catch(() => null);
-      if (!db) return;
-      return new Promise((resolve) => {
-        const tx = db.transaction("customImages", "readonly");
-        const store = tx.objectStore("customImages");
-        const req = store.openCursor();
-        req.onsuccess = () => {
-          const cur = req.result;
-          if (cur) {
-            const img = new Image();
-            img.onload = () => {
-              customSceneImages[cur.key] = img;
-              rebuildSceneThumbnails();
-            };
-            img.src = cur.value;
-            cur.continue();
-          } else {
-            resolve();
-          }
-        };
-        req.onerror = () => resolve();
-      });
-    }
+      seekSlider: document.getElementById('seekSlider'),
+      currentTimeLabel: document.getElementById('currentTimeLabel'),
+      sceneRangeLabel: document.getElementById('sceneRangeLabel'),
+      totalDurationLabel: document.getElementById('totalDurationLabel'),
 
-    function loadApiBase() {
-      const saved = localStorage.getItem(API_KEY) || "";
-      document.getElementById("apiBaseInput").value = saved;
-      document.getElementById("apiStatusText").innerHTML = saved
-        ? `API aktif: <code>${escapeHtml(saved)}</code>`
-        : `GitHub Pages menjalankan mode lokal otomatis. Isi URL backend Python jika ingin menyambungkan endpoint <code>/api/...</code>.`;
-    }
+      playPauseBtn: document.getElementById('playPauseBtn'),
+      playIcon: document.getElementById('playIcon'),
+      pauseIcon: document.getElementById('pauseIcon'),
+      playPauseText: document.getElementById('playPauseText'),
+      restartBtn: document.getElementById('restartBtn'),
+      voiceToggleBtn: document.getElementById('voiceToggleBtn'),
+      voiceToggleText: document.getElementById('voiceToggleText'),
+      muteToggleBtn: document.getElementById('muteToggleBtn'),
+      unmutedIcon: document.getElementById('unmutedIcon'),
+      mutedIcon: document.getElementById('mutedIcon'),
+      muteToggleText: document.getElementById('muteToggleText'),
 
-    function saveApiBase() {
-      const val = document.getElementById("apiBaseInput").value.trim().replace(/\/+$/, "");
-      if (val) localStorage.setItem(API_KEY, val);
-      else localStorage.removeItem(API_KEY);
-      loadApiBase();
-    }
+      activeSceneNarrationPreview: document.getElementById('activeSceneNarrationPreview'),
+      activeSceneVisualDirection: document.getElementById('activeSceneVisualDirection'),
+      jumpToEditSceneBtn: document.getElementById('jumpToEditSceneBtn'),
 
-    function loadEpisodes() {
+      scenesListContainer: document.getElementById('scenesListContainer'),
+      scenesTotalBadge: document.getElementById('scenesTotalBadge'),
+
+      jsonExportBox: document.getElementById('jsonExportBox'),
+      ffmpegExportBox: document.getElementById('ffmpegExportBox'),
+      copyJsonBtn: document.getElementById('copyJsonBtn'),
+      copyFfmpegBtn: document.getElementById('copyFfmpegBtn'),
+    };
+
+    /**
+     * Memuat riwayat sudut pandang yang sudah pernah dipakai dari localStorage.
+     */
+    function loadAntiRepetitionHistory() {
       try {
-        const raw = localStorage.getItem(STORE_KEY);
-        episodes = raw ? JSON.parse(raw) : PRESET_EPISODES;
-        if (!Array.isArray(episodes) || !episodes.length) episodes = PRESET_EPISODES;
-      } catch {
-        episodes = PRESET_EPISODES;
+        const raw = localStorage.getItem(STORAGE_KEY_USED_ANGLES);
+        const parsed = raw ? JSON.parse(raw) : [];
+        state.usedAngles = Array.isArray(parsed) ? parsed : [];
+        if (!state.usedAngles.includes(INITIAL_SAMPLE_PROJECT.angleKey)) {
+          state.usedAngles.push(INITIAL_SAMPLE_PROJECT.angleKey);
+        }
+
+        const rawCounter = localStorage.getItem(STORAGE_KEY_COUNTER);
+        const parsedCounter = parseInt(rawCounter || '1', 10);
+        state.generationCounter = Number.isFinite(parsedCounter) && parsedCounter > 0 ? parsedCounter : 1;
+      } catch (err) {
+        state.usedAngles = [INITIAL_SAMPLE_PROJECT.angleKey];
+        state.generationCounter = 1;
       }
-      renderEpisodeSelect();
-      if (!currentEp) {
-        selectEpisode(episodes[0].id);
-        saveCurrentToVault(true);
+      saveAntiRepetitionHistory();
+    }
+
+    /**
+     * Menyimpan riwayat sudut pandang ke localStorage.
+     */
+    function saveAntiRepetitionHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY_USED_ANGLES, JSON.stringify(state.usedAngles));
+        localStorage.setItem(STORAGE_KEY_COUNTER, String(state.generationCounter));
+      } catch (err) {
+        // Abaikan jika penyimpanan lokal dibatasi browser
       }
+      els.historyCountLabel.textContent = `Riwayat: ${state.usedAngles.length}`;
     }
 
-    function persistEpisodes() {
-      localStorage.setItem(STORE_KEY, JSON.stringify(episodes));
+    /**
+     * Menampilkan pesan status di banner tanpa memakai alert().
+     */
+    function showStatusMessage(message) {
+      els.statusBanner.textContent = message;
+      els.statusBanner.classList.remove('hidden');
     }
 
-    function renderEpisodeSelect() {
-      const sel = document.getElementById("episodeSelect");
-      sel.innerHTML = episodes.map(ep =>
-        `<option value="${escapeHtml(ep.id)}">${escapeHtml(ep.title)} (${ep.aspect})</option>`
-      ).join("");
-      if (currentEp) sel.value = currentEp.id;
+    /**
+     * Menghitung total durasi proyek dalam detik (minimal >= 60 detik).
+     */
+    function getTotalDuration() {
+      const sum = state.project.scenes.reduce((acc, sc) => acc + (Number(sc.duration) || 7), 0);
+      return Math.max(60, sum);
     }
 
-    function selectEpisode(id) {
-      const found = episodes.find(e => e.id === id) || episodes[0];
-      if (!found) return;
-      currentEp = found;
-      sceneIdx = 0;
-      sceneProgress = 0;
-      document.getElementById("episodeSelect").value = currentEp.id;
-      document.getElementById("aspectSelect").value = currentEp.aspect || "ig-story";
-      applyAspectPreview();
-      renderScenePills();
-      updateScriptAndMeta();
-      rebuildSceneThumbnails();
-    }
-
-    function applyAspectPreview() {
-      const key = document.getElementById("aspectSelect").value;
-      const cfg = ASPECT_CONFIG[key] || ASPECT_CONFIG["ig-story"];
-      const canvas = document.getElementById("videoCanvas");
-      canvas.width = cfg.w;
-      canvas.height = cfg.h;
-      canvas.className = cfg.cssClass || "";
-      const badge = document.getElementById("formatBadge");
-      badge.textContent = cfg.label;
-      badge.className = cfg.isStory ? "pill-info ig" : "pill-info";
-      document.getElementById("igSafeHint").style.display = cfg.isStory ? "block" : "none";
-      drawFrame();
-    }
-
-    function renderScenePills() {
-      const wrap = document.getElementById("scenePills");
-      wrap.innerHTML = "";
-      for (let i = 0; i < 9; i++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "scene-pill" + (i === sceneIdx ? " active" : "");
-        btn.textContent = String(i + 1);
-        btn.onclick = () => {
-          sceneIdx = i;
-          sceneProgress = 0;
-          renderScenePills();
-          updateScriptAndMeta();
-          drawFrame();
+    /**
+     * Menghitung rentang waktu mulai dan selesai untuk tiap adegan.
+     */
+    function getScenesTimeline() {
+      let cursor = 0;
+      return state.project.scenes.map((sc, idx) => {
+        const dur = Math.max(4, Number(sc.duration) || 7);
+        const start = cursor;
+        const end = cursor + dur;
+        cursor = end;
+        return {
+          ...sc,
+          index: idx,
+          duration: dur,
+          start,
+          end,
         };
-        wrap.appendChild(btn);
-      }
-    }
-
-    function updateScriptAndMeta() {
-      if (!currentEp) return;
-      const s = currentEp.scenes[sceneIdx] || currentEp.scenes[0];
-      const totalDur = currentEp.scenes.length * SCENE_DUR;
-      const elapsed = (sceneIdx + sceneProgress) * SCENE_DUR;
-      document.getElementById("timeLabel").textContent = `${fmtTime(elapsed)} / ${fmtTime(totalDur)}`;
-      document.getElementById("sceneLabel").textContent = `Adegan ${sceneIdx + 1}/9`;
-      document.getElementById("scrubber").value = Math.round((elapsed / totalDur) * 1000);
-
-      document.getElementById("scriptBox").innerHTML = `
-        <div><strong>${sceneIdx + 1}/9 · ${escapeHtml(s.heading)}</strong> <span class="pill-info" style="margin-left:6px">${escapeHtml(s.query)}</span></div>
-        <div style="margin-top:6px">${escapeHtml(s.narration)}</div>
-      `;
-
-      let chapters = "";
-      currentEp.scenes.forEach((sc, idx) => {
-        chapters += `${fmtTime(idx * SCENE_DUR)} — ${sc.heading}\n`;
       });
-      const hashtags = (currentEp.tags || []).map(t => "#" + String(t).replace(/\W+/g, "")).filter(Boolean).join(" ");
-      document.getElementById("metaBox").textContent =
-        `Judul:\n${currentEp.title}\n\nFormat:\n${(ASPECT_CONFIG[currentEp.aspect] || ASPECT_CONFIG["ig-story"]).label}\n\nDeskripsi / Caption:\n${currentEp.description}\n\nChapters:\n${chapters}\nTags:\n${hashtags}`;
     }
 
-    function fmtTime(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
-    }
-
-    function wrapText(ctx, text, maxWidth) {
-      const words = String(text || "").split(/\s+/).filter(Boolean);
-      const lines = [];
-      let line = "";
-      for (const w of words) {
-        const test = line ? `${line} ${w}` : w;
-        if (ctx.measureText(test).width <= maxWidth) line = test;
-        else {
-          if (line) lines.push(line);
-          line = w;
+    /**
+     * Menemukan adegan aktif berdasarkan posisi waktu (detik).
+     */
+    function getSceneAtTime(timeSec) {
+      const timeline = getScenesTimeline();
+      for (let i = 0; i < timeline.length; i++) {
+        const item = timeline[i];
+        if (timeSec >= item.start && timeSec < item.end) {
+          return item;
         }
       }
-      if (line) lines.push(line);
-      return lines;
+      return timeline[timeline.length - 1];
     }
 
-    function drawMetaphorIcon(ctx, iconType, cx, cy, r, phase) {
-      ctx.save();
-      ctx.translate(cx, cy + Math.sin(phase * 3) * (r * 0.08));
-      ctx.fillStyle = "rgba(46, 158, 107, 0.24)";
-      ctx.strokeStyle = "#5ce0a3";
-      ctx.lineWidth = Math.max(3, r * 0.06);
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+    /**
+     * Memecah narasi adegan menjadi frasa pendek agar subtitle tampil alami per potongan kalimat.
+     */
+    function getSubtitlePhraseForScene(sceneItem, localElapsedSec) {
+      const text = (sceneItem.narration || '').trim();
+      if (!text) return '...';
 
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#ffffff";
-      if (iconType === "shield") {
-        ctx.beginPath();
-        ctx.moveTo(0, -r * 0.52);
-        ctx.lineTo(r * 0.48, -r * 0.25);
-        ctx.lineTo(r * 0.36, r * 0.35);
-        ctx.lineTo(0, r * 0.62);
-        ctx.lineTo(-r * 0.36, r * 0.35);
-        ctx.lineTo(-r * 0.48, -r * 0.25);
-        ctx.closePath();
-        ctx.stroke();
-      } else if (iconType === "heart") {
-        ctx.beginPath();
-        ctx.moveTo(0, r * 0.45);
-        ctx.bezierCurveTo(-r * 0.75, -r * 0.05, -r * 0.55, -r * 0.62, 0, -r * 0.2);
-        ctx.bezierCurveTo(r * 0.55, -r * 0.62, r * 0.75, -r * 0.05, 0, r * 0.45);
-        ctx.fill();
-      } else if (iconType === "brain") {
-        ctx.beginPath();
-        ctx.arc(-r * 0.16, -r * 0.05, r * 0.34, 0, Math.PI * 2);
-        ctx.arc(r * 0.16, -r * 0.05, r * 0.34, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        for (let i = 0; i < 8; i++) {
-          const ang = (i * Math.PI) / 4;
-          const rad = i % 2 === 0 ? r * 0.55 : r * 0.22;
-          const px = Math.cos(ang) * rad;
-          const py = Math.sin(ang) * rad;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+      // Pecah berdasarkan tanda baca jeda atau koma/titik, lalu gabungkan frasa terlalu pendek
+      const rawParts = text
+        .split(/(?<=[.!?,;:])\s+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const phrases = [];
+      for (const part of rawParts) {
+        if (phrases.length > 0 && phrases[phrases.length - 1].split(/\s+/).length < 4) {
+          phrases[phrases.length - 1] += ' ' + part;
+        } else {
+          phrases.push(part);
         }
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function drawCharacterAndBubble(ctx, cx, cy, scale, phase, speaking, bubbleText) {
-      ctx.save();
-      ctx.translate(cx, cy + Math.sin(phase * 2.4) * (4 * scale));
-      ctx.scale(scale, scale);
-
-      if (bubbleText) {
-        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
-        drawRoundRectPath(ctx, -84, -108, 168, 36, 12);
-        ctx.fill();
-        ctx.fillStyle = "#0b1d3a";
-        ctx.font = "700 15px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(bubbleText.slice(0, 24), 0, -90);
       }
 
-      ctx.fillStyle = "#163b63";
-      drawRoundRectPath(ctx, -52, 26, 104, 72, 24);
-      ctx.fill();
-      ctx.strokeStyle = "#2E9E6B";
-      ctx.lineWidth = 4;
-      ctx.stroke();
+      if (phrases.length <= 1) return text;
 
-      ctx.fillStyle = "#f2c6a0";
-      ctx.beginPath();
-      ctx.arc(0, -14, 38, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#0b1d3a";
-      ctx.beginPath();
-      ctx.arc(0, -22, 39, Math.PI * 0.95, Math.PI * 2.05);
-      ctx.fill();
-
-      ctx.fillStyle = "#0b1d3a";
-      ctx.beginPath();
-      ctx.arc(-13, -14, 4.5, 0, Math.PI * 2);
-      ctx.arc(13, -14, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      const mouthOpen = speaking ? (4 + Math.abs(Math.sin(phase * 14)) * 8) : 3;
-      ctx.fillStyle = "#8f2d3b";
-      ctx.beginPath();
-      ctx.ellipse(0, 6, 9, mouthOpen, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
+      const progressRatio = Math.min(0.999, Math.max(0, localElapsedSec / sceneItem.duration));
+      const phraseIndex = Math.min(phrases.length - 1, Math.floor(progressRatio * phrases.length));
+      return phrases[phraseIndex];
     }
 
-    function renderSceneToCanvas(targetCanvas, ep, sIdx, prog, speaking) {
-      const ctx = targetCanvas.getContext("2d");
-      const w = targetCanvas.width;
-      const h = targetCanvas.height;
-      const cfg = ASPECT_CONFIG[ep.aspect] || ASPECT_CONFIG["ig-story"];
-      const scene = ep.scenes[sIdx] || ep.scenes[0];
+    /**
+     * Memformat detik menjadi MM:SS.
+     */
+    function formatMMSS(secFloat) {
+      const safe = Math.max(0, Math.floor(Number(secFloat) || 0));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
 
-      const zoomIn = sIdx % 2 === 0;
-      const z = zoomIn ? (1.0 + prog * 0.08) : (1.08 - prog * 0.08);
+    /**
+     * Menghentikan narasi suara Web Speech API yang sedang berjalan.
+     */
+    function stopSpeech() {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (err) {
+        // Aman diabaikan jika browser tidak mendukung speechSynthesis
+      }
+    }
 
+    /**
+     * Memulai narasi suara Bahasa Indonesia untuk adegan tertentu jika voiceEnabled & !isMuted.
+     */
+    function speakSceneNarration(sceneItem) {
+      stopSpeech();
+
+      if (!state.voiceEnabled || state.isMuted) {
+        els.stageVoiceStatus.textContent = state.isMuted ? 'Audio: Mute' : 'Suara AI: OFF';
+        return;
+      }
+
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        els.stageVoiceStatus.textContent = 'Timer Fallback';
+        return;
+      }
+
+      try {
+        const utterance = new SpeechSynthesisUtterance(sceneItem.narration);
+        utterance.lang = 'id-ID';
+        utterance.rate = 0.96;
+        utterance.pitch = 0.94;
+
+        // Pilih suara Bahasa Indonesia jika tersedia di perangkat
+        const voices = window.speechSynthesis.getVoices();
+        const idVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('id'));
+        if (idVoice) {
+          utterance.voice = idVoice;
+        }
+
+        utterance.onstart = () => {
+          els.stageVoiceStatus.textContent = 'Suara AI: Berbicara';
+        };
+        utterance.onend = () => {
+          if (state.isPlaying) {
+            els.stageVoiceStatus.textContent = 'Suara AI: Menunggu Jeda';
+          }
+        };
+        utterance.onerror = () => {
+          els.stageVoiceStatus.textContent = 'Timer Aktif';
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        els.stageVoiceStatus.textContent = 'Timer Aktif';
+      }
+    }
+
+    /**
+     * Menggambar visual prosedural bertekstur & bernuansa moody ke canvas sesuai adegan aktif.
+     */
+    function renderMoodCanvas(sceneItem, localElapsedSec) {
+      const canvas = els.moodCanvas;
+      if (!canvas) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const targetW = Math.max(360, Math.round(rect.width * (window.devicePixelRatio || 1)));
+      const targetH = Math.max(640, Math.round(rect.height * (window.devicePixelRatio || 1)));
+
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const mood = VISUAL_MOODS[sceneItem.mood] || VISUAL_MOODS.work_tension;
+
+      // 1. Latar gradien vertikal gelap
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, mood.bgTop);
+      grad.addColorStop(1, mood.bgBottom);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Pola cahaya / bentuk abstrak reflektif sesuai mood adegan
       ctx.save();
-      ctx.translate(w / 2, h / 2);
-      ctx.scale(z, z);
-      ctx.translate(-w / 2, -h / 2);
+      const pulse = Math.sin(localElapsedSec * 0.9 + sceneItem.index) * 0.5 + 0.5;
 
-      const customImg = customSceneImages[`${ep.id}:${sIdx}`];
-      if (customImg) {
-        const scale = Math.max(w / customImg.width, h / customImg.height);
-        const dw = customImg.width * scale;
-        const dh = customImg.height * scale;
-        ctx.drawImage(customImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
-        ctx.fillStyle = "rgba(8, 20, 38, 0.45)";
-        ctx.fillRect(0, 0, w, h);
-      } else {
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, "#0F2A43");
-        grad.addColorStop(0.55, "#0b1d3a");
-        grad.addColorStop(1, "#123c36");
-        ctx.fillStyle = grad;
+      if (mood.shapeType === 'door_light' || mood.shapeType === 'window_glow') {
+        const glowX = w * 0.52 + Math.cos(localElapsedSec * 0.5) * (w * 0.05);
+        const glowY = h * 0.36;
+        const radGrad = ctx.createRadialGradient(glowX, glowY, w * 0.03, glowX, glowY, w * 0.65);
+        radGrad.addColorStop(0, `${mood.accent}44`);
+        radGrad.addColorStop(0.5, `${mood.secondary}33`);
+        radGrad.addColorStop(1, 'rgba(7,17,34,0)');
+        ctx.fillStyle = radGrad;
         ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = "rgba(46, 158, 107, 0.14)";
+        // Bingkai jendela/pintu tipis di tengah atas
+        ctx.strokeStyle = `${mood.accent}40`;
+        ctx.lineWidth = Math.max(2, w * 0.004);
+        ctx.strokeRect(w * 0.24, h * 0.21, w * 0.52, h * 0.28);
+      } else if (mood.shapeType === 'ripple_rings' || mood.shapeType === 'wave_decay') {
+        const cx = w * 0.5;
+        const cy = h * 0.42;
+        for (let r = 1; r <= 4; r++) {
+          const radius = (w * 0.11 * r) + ((localElapsedSec * 14 * r) % (w * 0.08));
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `${mood.accent}${Math.max(12, 48 - r * 9).toString(16)}`;
+          ctx.lineWidth = Math.max(1.5, w * 0.003);
+          ctx.stroke();
+        }
+      } else if (mood.shapeType === 'lamp_cone') {
         ctx.beginPath();
-        ctx.arc(w * 0.82, h * 0.24, Math.min(w, h) * 0.24, 0, Math.PI * 2);
+        ctx.moveTo(w * 0.44, h * 0.14);
+        ctx.lineTo(w * 0.56, h * 0.14);
+        ctx.lineTo(w * 0.82, h * 0.65);
+        ctx.lineTo(w * 0.18, h * 0.65);
+        ctx.closePath();
+        const coneGrad = ctx.createLinearGradient(0, h * 0.14, 0, h * 0.65);
+        coneGrad.addColorStop(0, `${mood.accent}38`);
+        coneGrad.addColorStop(1, 'rgba(7,17,34,0)');
+        ctx.fillStyle = coneGrad;
+        ctx.fill();
+      } else {
+        // horizon_bars: garis horison tenang + siluet blok bertekstur
+        for (let i = 0; i < 5; i++) {
+          const yPos = h * (0.25 + i * 0.085) + pulse * 6;
+          ctx.fillStyle = `${mood.accent}18`;
+          ctx.fillRect(w * 0.12, yPos, w * 0.76, Math.max(2, h * 0.003));
+        }
+      }
+
+      // 3. Butiran tekstur halus deterministik agar permukaan tidak terlihat datar
+      const dotCount = 55;
+      for (let i = 0; i < dotCount; i++) {
+        const seedX = ((i * 73 + sceneItem.index * 31) % 100) / 100;
+        const seedY = ((i * 41 + sceneItem.index * 59) % 100) / 100;
+        const dx = seedX * w;
+        const dy = ((seedY * h) + localElapsedSec * 6) % h;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(46,158,107,0.04)';
+        ctx.beginPath();
+        ctx.arc(dx, dy, Math.max(1.2, w * 0.0028), 0, Math.PI * 2);
         ctx.fill();
       }
+
       ctx.restore();
-
-      const topSafe = cfg.isStory ? h * 0.14 : h * 0.07;
-      const bottomSafe = cfg.isStory ? h * 0.18 : h * 0.08;
-      const unit = Math.min(w, h);
-
-      ctx.fillStyle = "rgba(11, 29, 58, 0.88)";
-      drawRoundRectPath(ctx, w * 0.06, topSafe, unit * 0.19, unit * 0.065, 14);
-      ctx.fill();
-      ctx.fillStyle = "#8ee6bc";
-      ctx.font = `700 ${Math.round(unit * 0.032)}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(`${sIdx + 1}/9`, w * 0.06 + (unit * 0.095), topSafe + (unit * 0.0325));
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = `800 ${Math.round(unit * 0.056)}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      const headLines = wrapText(ctx, scene.heading, w * 0.84).slice(0, 2);
-      let hy = topSafe + unit * 0.13;
-      for (const hl of headLines) {
-        ctx.fillText(hl, w / 2, hy);
-        hy += unit * 0.066;
-      }
-
-      const midY = h * 0.5;
-      const charScale = unit / 420;
-      drawCharacterAndBubble(
-        ctx,
-        w * 0.35,
-        midY + 16 * charScale,
-        charScale,
-        prog * SCENE_DUR + sIdx,
-        speaking,
-        scene.bubble || ""
-      );
-      drawMetaphorIcon(
-        ctx,
-        scene.icon || "spark",
-        w * 0.69,
-        midY - 8 * charScale,
-        unit * 0.11,
-        prog * SCENE_DUR + sIdx
-      );
-
-      const subFontSize = Math.max(18, Math.round(unit * 0.042));
-      ctx.font = `600 ${subFontSize}px system-ui, sans-serif`;
-      const subLines = wrapText(ctx, scene.narration, w * 0.82).slice(0, 4);
-      const boxH = Math.max(subFontSize * 2.2, subLines.length * (subFontSize * 1.35) + 28);
-      const boxY = h - bottomSafe - boxH;
-
-      ctx.fillStyle = "rgba(8, 22, 43, 0.92)";
-      ctx.strokeStyle = "rgba(46, 158, 107, 0.6)";
-      ctx.lineWidth = 2;
-      drawRoundRectPath(ctx, w * 0.06, boxY, w * 0.88, boxH, 18);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#f4f9ff";
-      ctx.textAlign = "center";
-      let sy = boxY + 18 + subFontSize * 0.5;
-      for (const line of subLines) {
-        ctx.fillText(line, w / 2, sy);
-        sy += subFontSize * 1.35;
-      }
     }
 
-    function drawFrame() {
-      if (!currentEp) return;
-      renderSceneToCanvas(document.getElementById("videoCanvas"), currentEp, sceneIdx, sceneProgress, isPlaying);
-    }
+    /**
+     * Memperbarui seluruh tampilan UI berdasarkan state saat ini.
+     */
+    function updateUI() {
+      const totalDur = getTotalDuration();
+      const clampedTime = Math.min(totalDur, Math.max(0, state.currentTime));
+      state.currentTime = clampedTime;
 
-    function rebuildSceneThumbnails() {
-      if (!currentEp) return;
-      const off = document.createElement("canvas");
-      off.width = 360;
-      off.height = 640;
-      for (let i = 0; i < 9; i++) {
-        renderSceneToCanvas(off, currentEp, i, 0.35, false);
-        sceneThumbDataUrls[`${currentEp.id}:${i}`] = off.toDataURL("image/png");
+      const activeScene = getSceneAtTime(clampedTime);
+      const localElapsed = Math.max(0, clampedTime - activeScene.start);
+      const moodInfo = VISUAL_MOODS[activeScene.mood] || VISUAL_MOODS.work_tension;
+
+      // Update header & durasi
+      els.activeTopicSubtitle.textContent = state.project.title;
+      els.headerStatsBadge.textContent = `${totalDur}d · ${state.project.scenes.length} Adegan · 9:16`;
+      els.scenesTotalBadge.textContent = `${totalDur}s Total`;
+
+      // Update kelas animasi zoom/pan pada canvas
+      Object.values(VISUAL_MOODS).forEach((m) => {
+        els.moodCanvas.classList.remove(m.animClass);
+      });
+      els.moodCanvas.classList.add(moodInfo.animClass);
+
+      // Gambar visual adegan pada canvas
+      renderMoodCanvas(activeScene, localElapsed);
+
+      // Update badge & subtitle di dalam stage 9:16
+      els.stageSceneBadge.textContent = `Adegan ${activeScene.scene}/${state.project.scenes.length}`;
+      els.stageTimeBadge.textContent = `${formatMMSS(clampedTime)} / ${formatMMSS(totalDur)}`;
+      els.stageMoodTag.textContent = moodInfo.label;
+      els.subtitleBox.textContent = getSubtitlePhraseForScene(activeScene, localElapsed);
+      els.stageSceneTitleMini.textContent = activeScene.title;
+
+      const pct = totalDur > 0 ? (clampedTime / totalDur) * 100 : 0;
+      els.stageMiniProgress.style.width = `${pct.toFixed(2)}%`;
+
+      // Update scrubber & label waktu di bawah stage
+      els.seekSlider.max = String(totalDur);
+      els.seekSlider.value = String(clampedTime);
+      els.currentTimeLabel.textContent = formatMMSS(clampedTime);
+      els.totalDurationLabel.textContent = formatMMSS(totalDur);
+      els.sceneRangeLabel.textContent = `Adegan ${activeScene.scene} (${formatMMSS(activeScene.start)}–${formatMMSS(activeScene.end)})`;
+
+      // Update tombol Play / Pause
+      if (state.isPlaying) {
+        els.playIcon.classList.add('hidden');
+        els.pauseIcon.classList.remove('hidden');
+        els.playPauseText.textContent = 'Jeda';
+      } else {
+        els.playIcon.classList.remove('hidden');
+        els.pauseIcon.classList.add('hidden');
+        els.playPauseText.textContent = clampedTime >= totalDur ? 'Putar Ulang' : 'Putar Video';
       }
-      renderSceneGallery();
-      drawFrame();
+
+      // Update status tombol Voice & Mute
+      els.voiceToggleText.textContent = state.voiceEnabled ? 'Suara AI: ON' : 'Suara AI: OFF';
+      els.muteToggleText.textContent = state.isMuted ? 'Muted' : 'Audio Aktif';
+      if (state.isMuted) {
+        els.unmutedIcon.classList.add('hidden');
+        els.mutedIcon.classList.remove('hidden');
+      } else {
+        els.unmutedIcon.classList.remove('hidden');
+        els.mutedIcon.classList.add('hidden');
+      }
+
+      // Update ringkasan narasi adegan aktif di bawah player
+      els.activeSceneNarrationPreview.textContent = activeScene.narration;
+      els.activeSceneVisualDirection.textContent = `Arahan visual: ${activeScene.visualDirection}`;
+
+      // Highlight kartu adegan aktif pada daftar 9 adegan
+      const sceneCards = els.scenesListContainer.querySelectorAll('[data-scene-card]');
+      sceneCards.forEach((card) => {
+        const idx = Number(card.getAttribute('data-scene-card'));
+        if (idx === activeScene.index) {
+          card.classList.add('border-emeraldBrand', 'ring-1', 'ring-emeraldBrand/40');
+          card.classList.remove('border-slateLine');
+        } else {
+          card.classList.remove('border-emeraldBrand', 'ring-1', 'ring-emeraldBrand/40');
+          card.classList.add('border-slateLine');
+        }
+      });
+
+      // Memicu narasi suara saat adegan berubah selama pemutaran
+      if (state.isPlaying && state.lastSpokenSceneIndex !== activeScene.index) {
+        state.lastSpokenSceneIndex = activeScene.index;
+        speakSceneNarration(activeScene);
+      }
+
+      // Perbarui blok JSON & FFmpeg pada tab ekspor
+      renderExportBlocks();
     }
 
-    function renderSceneGallery() {
-      const box = document.getElementById("sceneGallery");
-      if (!currentEp) return;
-      box.innerHTML = currentEp.scenes.map((sc, i) => {
-        const src = sceneThumbDataUrls[`${currentEp.id}:${i}`] || "";
-        return `
-          <div class="scene-card">
-            <img src="${src}" alt="Adegan ${i + 1}" />
-            <div class="sc-title">${i + 1}. ${escapeHtml(sc.heading)}</div>
-            <div class="sc-actions">
-              <button class="sec" onclick="jumpToScene(${i})">Pilih</button>
-              <button class="sec" onclick="triggerCustomImage(${i})">Ganti Foto</button>
+    /**
+     * Merender daftar 9 kartu adegan yang bisa diklik untuk jump, diedit narasinya, atau diganti mood-nya.
+     */
+    function renderScenesInspector() {
+      const timeline = getScenesTimeline();
+      els.scenesListContainer.innerHTML = '';
+
+      timeline.forEach((sc) => {
+        const card = document.createElement('div');
+        card.setAttribute('data-scene-card', String(sc.index));
+        card.className = 'rounded-2xl border border-slateLine bg-navyCard p-3.5 transition';
+
+        const moodOptionsHtml = Object.entries(VISUAL_MOODS)
+          .map(([key, val]) => {
+            const selected = sc.mood === key ? 'selected' : '';
+            return `<option value="${key}" ${selected}>${val.label}</option>`;
+          })
+          .join('');
+
+        card.innerHTML = `
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              data-jump-scene="${sc.index}"
+              class="flex items-center gap-2 text-left group"
+            >
+              <span class="rounded-lg bg-emeraldBrand/20 px-2 py-0.5 text-xs font-bold text-emerald-300 group-hover:bg-emeraldBrand group-hover:text-white transition">
+                Adegan ${sc.scene}/9
+              </span>
+              <span class="text-xs font-semibold text-white group-hover:text-emerald-300 transition">
+                ${escapeHtml(sc.title)}
+              </span>
+            </button>
+            <span class="shrink-0 font-mono text-[11px] text-slate-400">
+              ${formatMMSS(sc.start)}–${formatMMSS(sc.end)} (${sc.duration}d)
+            </span>
+          </div>
+
+          <textarea
+            data-edit-narration="${sc.index}"
+            rows="2"
+            aria-label="Narasi Adegan ${sc.scene}"
+            class="w-full rounded-xl border border-slateLine bg-navyBase px-3 py-2 text-xs leading-relaxed text-slate-100 focus:border-emeraldBrand focus:outline-none"
+          >${escapeHtml(sc.narration)}</textarea>
+
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <label class="text-[11px] text-slate-400">Mood:</label>
+              <select
+                data-edit-mood="${sc.index}"
+                aria-label="Mood Visual Adegan ${sc.scene}"
+                class="rounded-lg border border-slateLine bg-navyBase px-2 py-1 text-[11px] text-slate-200 focus:border-emeraldBrand focus:outline-none"
+              >
+                ${moodOptionsHtml}
+              </select>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <label class="text-[11px] text-slate-400">Durasi:</label>
+              <input
+                type="number"
+                min="4"
+                max="20"
+                value="${sc.duration}"
+                data-edit-duration="${sc.index}"
+                aria-label="Durasi Adegan ${sc.scene}"
+                class="w-14 rounded-lg border border-slateLine bg-navyBase px-2 py-1 text-center font-mono text-[11px] text-slate-200 focus:border-emeraldBrand focus:outline-none"
+              />
+              <span class="text-[11px] text-slate-400">dtk</span>
+              <button
+                type="button"
+                data-jump-scene="${sc.index}"
+                class="ml-1 rounded-lg bg-navyElevated px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emeraldBrand hover:text-white transition"
+              >
+                Putar
+              </button>
             </div>
           </div>
         `;
-      }).join("");
-    }
 
-    function jumpToScene(i) {
-      sceneIdx = i;
-      sceneProgress = 0;
-      renderScenePills();
-      updateScriptAndMeta();
-      drawFrame();
-    }
+        els.scenesListContainer.appendChild(card);
+      });
 
-    function triggerCustomImage(i) {
-      pendingUploadSceneIdx = i;
-      document.getElementById("customImgPicker").value = "";
-      document.getElementById("customImgPicker").click();
-    }
-
-    function onCustomImagePicked(ev) {
-      const file = ev.target.files && ev.target.files[0];
-      if (!file || currentEp == null || pendingUploadSceneIdx == null) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = String(reader.result || "");
-        const key = `${currentEp.id}:${pendingUploadSceneIdx}`;
-        const img = new Image();
-        img.onload = async () => {
-          customSceneImages[key] = img;
-          await saveCustomImageIDB(key, dataUrl);
-          rebuildSceneThumbnails();
-        };
-        img.src = dataUrl;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function downloadAllScenePNGs() {
-      if (!currentEp) return;
-      for (let i = 0; i < 9; i++) {
-        const url = sceneThumbDataUrls[`${currentEp.id}:${i}`];
-        if (!url) continue;
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${currentEp.id}-adegan-${i + 1}.png`;
-        a.click();
-      }
-    }
-
-    let lastSpokenKey = "";
-
-    function ensureAudio() {
-      const musicOn = document.getElementById("musicCheck")?.checked ?? (currentEp ? !!currentEp.music : true);
-      if (!musicOn) {
-        if (musicGain && audioCtx) musicGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.05);
-        return;
-      }
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        audioCtx = new AC();
-        musicGain = audioCtx.createGain();
-        musicGain.gain.value = 0.085;
-        musicGain.connect(audioCtx.destination);
-
-        [130.81, 196.0, 261.63, 329.63].forEach((f, idx) => {
-          const osc = audioCtx.createOscillator();
-          const subGain = audioCtx.createGain();
-          osc.type = idx === 0 ? "triangle" : "sine";
-          osc.frequency.value = f;
-          subGain.gain.value = idx === 0 ? 0.35 : 0.16;
-          osc.connect(subGain);
-          subGain.connect(musicGain);
-          osc.start();
+      // Pasang listener jump ke adegan
+      els.scenesListContainer.querySelectorAll('[data-jump-scene]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-jump-scene'));
+          const tl = getScenesTimeline();
+          const target = tl[idx];
+          if (target) {
+            state.currentTime = target.start;
+            state.lastSpokenSceneIndex = -1;
+            switchTab('preview');
+            updateUI();
+            if (state.isPlaying) {
+              state.lastSpokenSceneIndex = idx;
+              speakSceneNarration(target);
+            }
+          }
         });
-      }
-      if (musicGain && audioCtx) {
-        musicGain.gain.setTargetAtTime(0.085, audioCtx.currentTime, 0.05);
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
-    }
+      });
 
-    function stopAudio() {
-      if (musicGain && audioCtx) {
-        musicGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.05);
-      }
-      if ("speechSynthesis" in window) {
-        try { window.speechSynthesis.cancel(); } catch {}
-      }
-    }
-
-    function speakCurrentScene(force = false) {
-      if (!currentEp) return;
-      if (!("speechSynthesis" in window)) return;
-      const sc = currentEp.scenes[sceneIdx] || currentEp.scenes[0];
-      const text = `${sc.heading}. ${sc.narration}`;
-      const key = `${currentEp.id}:${sceneIdx}:${currentEp.lang || "id"}`;
-      if (!force && key === lastSpokenKey) return;
-      lastSpokenKey = key;
-
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = currentEp.lang === "en" ? "en-US" : "id-ID";
-        utter.rate = 0.98;
-        utter.pitch = 1.0;
-        utter.volume = 1.0;
-
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        if (voices && voices.length) {
-          const prefix = currentEp.lang === "en" ? "en" : "id";
-          const matched = voices.find(v => (v.lang || "").toLowerCase().startsWith(prefix));
-          if (matched) utter.voice = matched;
-        }
-        window.speechSynthesis.speak(utter);
-      } catch (err) {
-        console.warn("TTS error:", err);
-      }
-    }
-
-    function togglePlay() {
-      isPlaying = !isPlaying;
-      document.getElementById("playBtn").textContent = isPlaying ? "Jeda" : "Putar";
-      if (isPlaying) {
-        ensureAudio();
-        speakCurrentScene(true);
-        lastTs = performance.now();
-        requestAnimationFrame(loop);
-      } else {
-        stopAudio();
-      }
-    }
-
-    function loop(ts) {
-      if (!isPlaying) return;
-      const dt = Math.min(0.1, (ts - lastTs) / 1000);
-      lastTs = ts;
-      sceneProgress += dt / SCENE_DUR;
-      if (sceneProgress >= 1) {
-        sceneProgress = 0;
-        if (sceneIdx < 8) {
-          sceneIdx += 1;
-          renderScenePills();
-          speakCurrentScene(true);
-        } else {
-          sceneIdx = 0;
-          isPlaying = false;
-          stopAudio();
-          document.getElementById("playBtn").textContent = "Putar";
-          renderScenePills();
-          updateScriptAndMeta();
-          drawFrame();
-          return;
-        }
-      }
-      updateScriptAndMeta();
-      drawFrame();
-      requestAnimationFrame(loop);
-    }
-
-    function prevScene() { jumpToScene((sceneIdx + 8) % 9); }
-    function nextScene() { jumpToScene((sceneIdx + 1) % 9); }
-
-    function scrubTo(val) {
-      const ratio = Math.max(0, Math.min(1, Number(val) / 1000));
-      const exact = ratio * 9;
-      sceneIdx = Math.min(8, Math.floor(exact));
-      sceneProgress = exact - sceneIdx;
-      renderScenePills();
-      updateScriptAndMeta();
-      drawFrame();
-    }
-
-    const AI_PROVIDER_KEY = "video_engine_ai_provider_gh_v1";
-    const AI_KEY_STORAGE = "video_engine_ai_key_gh_v1";
-
-    function toggleProviderFields() {
-      const prov = document.getElementById("aiProviderSelect").value;
-      document.getElementById("backendUrlRow").style.display = prov === "backend" ? "flex" : "none";
-      document.getElementById("apiKeyRow").style.display = prov === "backend" ? "none" : "flex";
-    }
-
-    function loadApiBase() {
-      const prov = localStorage.getItem(AI_PROVIDER_KEY) || "gemini";
-      const key = localStorage.getItem(AI_KEY_STORAGE) || "";
-      const url = localStorage.getItem(API_KEY) || "";
-      document.getElementById("aiProviderSelect").value = prov;
-      document.getElementById("apiKeyInput").value = key;
-      document.getElementById("apiBaseInput").value = url;
-      toggleProviderFields();
-      const statusEl = document.getElementById("apiStatusText");
-      if (prov === "backend" && url) {
-        statusEl.innerHTML = `Mode Backend aktif: <code>${escapeHtml(url)}</code>`;
-      } else if (key) {
-        statusEl.innerHTML = `API Key tersimpan untuk <strong>${escapeHtml(prov.toUpperCase())}</strong>. Klik <em>Generate 9 Adegan</em> untuk membuat skrip otomatis.`;
-      } else {
-        statusEl.innerHTML = `Belum ada API Key tersimpan. Episode baru akan memakai 9 tahap alur bervariasi otomatis, atau tempel API Key Gemini/Groq di atas untuk skrip AI penuh.`;
-      }
-    }
-
-    function saveAiConfig() {
-      const prov = document.getElementById("aiProviderSelect").value;
-      const key = document.getElementById("apiKeyInput").value.trim();
-      const val = document.getElementById("apiBaseInput").value.trim().replace(/\/+$/, "");
-      localStorage.setItem(AI_PROVIDER_KEY, prov);
-      if (key) localStorage.setItem(AI_KEY_STORAGE, key);
-      else localStorage.removeItem(AI_KEY_STORAGE);
-      if (val) localStorage.setItem(API_KEY, val);
-      else localStorage.removeItem(API_KEY);
-      loadApiBase();
-    }
-
-    function buildVariedFallbackScenes(topic, lang, notes) {
-      const noteSuffix = notes ? ` (${notes})` : "";
-      const icons = ["shield", "brain", "heart", "spark", "shield", "brain", "heart", "spark", "spark"];
-      if (lang === "en") {
-        const arc = [
-          { h: "The Hidden Trigger", n: `Why does ${topic}${noteSuffix} catch you off guard right when you need clarity?`, b: "Sudden trigger" },
-          { h: "Mental Loop", n: `Your mind replays assumptions around ${topic} before checking what is actually true.`, b: "Overthinking loop" },
-          { h: "Body Signal", n: `Notice tight shoulders or shallow breathing whenever ${topic} shows up.`, b: "Body tension" },
-          { h: "Hidden Cost", n: `Staying stuck in ${topic} drains focus and energy from your real priorities.`, b: "Energy drain" },
-          { h: "Reframe the Lens", n: `Separate raw facts from automatic stories about ${topic}.`, b: "Fact vs story" },
-          { h: "One Pause Rule", n: `Take three slow breaths before reacting to ${topic}.`, b: "Pause & breathe" },
-          { h: "Smallest Next Step", n: `Pick one tiny, low-friction action you can finish in two minutes.`, b: "2-min action" },
-          { h: "Self-Compassion", n: `Progress on ${topic} takes repetition, not harsh self-criticism.`, b: "Be patient" },
-          { h: "Takeaway", n: `Small steady shifts around ${topic} build lasting control over time.`, b: "Steady progress" }
-        ];
-        return arc.map((item, i) => ({
-          heading: item.h, narration: item.n, query: `${topic} ${item.h}`, icon: icons[i], bubble: item.b
-        }));
-      }
-      const arcId = [
-        { h: "Pemicu yang Sering Luput", n: `Kenapa ${topic}${noteSuffix} sering muncul tepat saat kamu butuh fokus?`, b: "Pemicu awal" },
-        { h: "Pola di Kepala", n: `Pikiran cenderung menyusun skenario terburuk sebelum melihat fakta soal ${topic}.`, b: "Pola otomatis" },
-        { h: "Sinyal Tubuh", n: `Rahang mengencang atau napas pendek sering jadi tanda awal saat ${topic} kambuh.`, b: "Sinyal tubuh" },
-        { h: "Dampak Harian", n: `Terlalu lama bertahan di ${topic} menguras energi dan menunda langkah penting.`, b: "Energi terkuras" },
-        { h: "Ubah Sudut Pandang", n: `Bedakan mana fakta yang benar-benar terjadi dan mana asumsi soal ${topic}.`, b: "Fakta vs asumsi" },
-        { h: "Jeda Sebelum Respons", n: `Beri jeda tarik napas pelan agar keputusan tidak diambil saat emosi memuncak.`, b: "Jeda sejenak" },
-        { h: "Aksi Paling Kecil", n: `Pilih satu langkah sederhana yang bisa diselesaikan dalam dua menit saja.`, b: "Langkah 2 menit" },
-        { h: "Sikap ke Diri Sendiri", n: `Menghadapi ${topic} butuh latihan bertahap, bukan menyalahkan diri sendiri.`, b: "Jangan keras" },
-        { h: "Kesimpulan Singkat", n: `Perubahan kecil yang konsisten pada ${topic} jauh lebih berdampak daripada langsung sempurna.`, b: "Konsisten bertahap" }
-      ];
-      return arcId.map((item, i) => ({
-        heading: item.h, narration: item.n, query: `${topic} ${item.h}`, icon: icons[i], bubble: item.b
-      }));
-    }
-
-    async function generateScenesViaAI(topic, lang, notes) {
-      const prov = localStorage.getItem(AI_PROVIDER_KEY) || "gemini";
-      const apiKey = (localStorage.getItem(AI_KEY_STORAGE) || document.getElementById("apiKeyInput")?.value || "").trim();
-      const baseUrl = (localStorage.getItem(API_KEY) || document.getElementById("apiBaseInput")?.value || "").trim().replace(/\/+$/, "");
-
-      const promptText = `Buatkan skrip video edukasi pendek 9 adegan (masing-masing 1-2 kalimat singkat untuk narasi Story/Reels) tentang topik: "${topic}".
-Bahasa: ${lang === "en" ? "English" : "Indonesian"}.
-Catatan tambahan: ${notes || "-"}.
-Kembalikan HANYA JSON valid berbentuk array 9 objek dengan field:
-[{"heading":"...","narration":"...","bubble":"...","icon":"shield|brain|heart|spark"}]
-Pastikan tiap adegan berbeda alurnya (hook -> masalah -> sinyal/dampak -> reframe -> aksi -> penutup) dan tidak mengulang kalimat yang sama.`;
-
-      if (prov === "backend" && baseUrl) {
-        const res = await fetch(`${baseUrl}/api/generate`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ topic, lang, notes, scenes_count: 9 })
+      // Pasang listener edit narasi
+      els.scenesListContainer.querySelectorAll('[data-edit-narration]').forEach((ta) => {
+        ta.addEventListener('input', () => {
+          const idx = Number(ta.getAttribute('data-edit-narration'));
+          if (state.project.scenes[idx]) {
+            state.project.scenes[idx].narration = ta.value;
+            state.lastSpokenSceneIndex = -1;
+            updateUI();
+          }
         });
-        if (!res.ok) throw new Error("Backend API gagal merespons");
-        const data = await res.json();
-        if (Array.isArray(data.scenes) && data.scenes.length >= 9) return data.scenes.slice(0, 9);
-        throw new Error("Format respons backend tidak sesuai");
-      }
+      });
 
-      if (!apiKey) return null;
-
-      let rawText = "";
-      if (prov === "groq") {
-        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`
-          },
-          body: JSON.stringify({
-            model: "llama-3.3-70b-versatile",
-            temperature: 0.7,
-            messages: [{ role: "user", content: promptText }]
-          })
+      // Pasang listener edit mood visual
+      els.scenesListContainer.querySelectorAll('[data-edit-mood]').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          const idx = Number(sel.getAttribute('data-edit-mood'));
+          if (state.project.scenes[idx]) {
+            state.project.scenes[idx].mood = sel.value;
+            updateUI();
+          }
         });
-        if (!res.ok) throw new Error(`Groq API error (${res.status})`);
-        const data = await res.json();
-        rawText = data.choices?.[0]?.message?.content || "";
-      } else {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: { temperature: 0.7 }
-          })
+      });
+
+      // Pasang listener edit durasi adegan
+      els.scenesListContainer.querySelectorAll('[data-edit-duration]').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const idx = Number(inp.getAttribute('data-edit-duration'));
+          const val = Math.max(4, Math.min(20, parseInt(inp.value || '7', 10) || 7));
+          inp.value = String(val);
+          if (state.project.scenes[idx]) {
+            state.project.scenes[idx].duration = val;
+            renderScenesInspector();
+            updateUI();
+          }
         });
-        if (!res.ok) throw new Error(`Gemini API error (${res.status})`);
-        const data = await res.json();
-        rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      }
-
-      const jsonMatch = rawText.match(/\[[\s\S]*\]/);
-      if (!jsonMatch) throw new Error("AI tidak mengembalikan array JSON");
-      const parsed = JSON.parse(jsonMatch[0]);
-      if (!Array.isArray(parsed) || parsed.length < 9) throw new Error("Jumlah adegan AI kurang dari 9");
-
-      const validIcons = ["shield", "brain", "heart", "spark"];
-      return parsed.slice(0, 9).map((item, idx) => ({
-        heading: String(item.heading || `Bagian ${idx + 1}`).trim(),
-        narration: String(item.narration || "").trim(),
-        query: `${topic} scene ${idx + 1}`,
-        icon: validIcons.includes(item.icon) ? item.icon : validIcons[idx % validIcons.length],
-        bubble: String(item.bubble || `Poin ${idx + 1}`).slice(0, 24)
-      }));
-    }
-
-    async function createNewEpisode() {
-      const topic = document.getElementById("topicInput").value.trim() || "Fokus & Ketenangan Pikiran";
-      const aspect = document.getElementById("aspectSelect").value;
-      const lang = document.getElementById("langSelect").value;
-      const music = document.getElementById("musicCheck").checked;
-      const notes = document.getElementById("notesInput").value.trim();
-
-      let scenes = null;
-      try {
-        scenes = await generateScenesViaAI(topic, lang, notes);
-      } catch (err) {
-        console.warn("AI fallback:", err);
-      }
-      if (!scenes) {
-        scenes = buildVariedFallbackScenes(topic, lang, notes);
-      }
-
-      const newEp = {
-        id: "ep-" + Date.now().toString(36),
-        title: lang === "en" ? `${topic} — 9-Scene Guide` : `${topic} — Panduan 9 Adegan`,
-        topic,
-        aspect,
-        lang,
-        music,
-        tags: ["videoengine", "storyinstagram", topic.toLowerCase().replace(/[^a-z0-9]+/g, "")].filter(Boolean),
-        description: notes ? `${topic}\nCatatan: ${notes}` : topic,
-        scenes
-      };
-
-      episodes.unshift(newEp);
-      persistEpisodes();
-      renderEpisodeSelect();
-      selectEpisode(newEp.id);
-      saveCurrentToVault(true);
-      document.getElementById("topicInput").value = "";
-    }
-
-    function saveCurrentToVault(silent = false) {
-      if (!currentEp) return;
-      let vault = [];
-      try { vault = JSON.parse(localStorage.getItem(VAULT_KEY) || "[]"); } catch { vault = []; }
-      const entry = {
-        id: currentEp.id,
-        title: currentEp.title,
-        aspect: currentEp.aspect,
-        scenesCount: currentEp.scenes.length,
-        savedAt: new Date().toLocaleString("id-ID")
-      };
-      const idx = vault.findIndex(v => v.id === currentEp.id);
-      if (idx >= 0) vault[idx] = entry;
-      else vault.unshift(entry);
-      localStorage.setItem(VAULT_KEY, JSON.stringify(vault.slice(0, 30)));
-      renderVault();
-      if (!silent) alert("Aset episode tersimpan di Penyimpanan Aset Hasil Produksi.");
-    }
-
-    function renderVault() {
-      const box = document.getElementById("vaultList");
-      let vault = [];
-      try { vault = JSON.parse(localStorage.getItem(VAULT_KEY) || "[]"); } catch { vault = []; }
-      if (!vault.length) {
-        box.innerHTML = `<div class="hint">Belum ada aset video tersimpan.</div>`;
-        return;
-      }
-      box.innerHTML = vault.map(item => `
-        <div class="vault-item">
-          <div class="vault-meta">
-            <strong>${escapeHtml(item.title)}</strong>
-            <span>${escapeHtml((ASPECT_CONFIG[item.aspect] || ASPECT_CONFIG["ig-story"]).label)} · ${item.scenesCount} adegan · ${escapeHtml(item.savedAt)}</span>
-          </div>
-          <div class="row" style="margin:0">
-            <button class="sec" onclick="selectEpisode('${escapeHtml(item.id)}')">Buka</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function clearVault() {
-      localStorage.removeItem(VAULT_KEY);
-      renderVault();
-    }
-
-    function exportScenePNG() {
-      drawFrame();
-      const canvas = document.getElementById("videoCanvas");
-      const a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = `${currentEp ? currentEp.id : "scene"}-s${sceneIdx + 1}.png`;
-      a.click();
-    }
-
-    function downloadPlanJSON() {
-      if (!currentEp) return;
-      const blob = new Blob([JSON.stringify(currentEp, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${currentEp.id}-plan.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function copyMeta() {
-      const text = document.getElementById("metaBox").textContent || "";
-      navigator.clipboard?.writeText(text).then(() => alert("Judul & caption disalin."));
-    }
-
-    function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById("installBtn").style.display = "inline-block";
-    });
-
-    async function installPWA() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById("installBtn").style.display = "none";
-    }
-
-    if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
-      document.getElementById("pwaStatus").textContent = "Terpasang di Dashboard";
-      document.getElementById("pwaStatus").className = "pill-info ig";
-    }
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
 
-    loadApiBase();
-    loadEpisodes();
-    renderVault();
-    loadAllCustomImagesIDB();
+    /**
+     * Escape karakter HTML sederhana untuk mencegah penyisipan tag tak diinginkan.
+     */
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Memperbarui konten blok JSON Storyboard dan perintah Termux / FFmpeg 1080x1920.
+     */
+    function renderExportBlocks() {
+      const timeline = getScenesTimeline();
+      const jsonPayload = {
+        title: state.project.title,
+        category: state.project.category,
+        aspect_ratio: '9:16',
+        resolution: '1080x1920',
+        total_duration_sec: getTotalDuration(),
+        scenes: timeline.map((sc) => ({
+          scene: sc.scene,
+          start_sec: sc.start,
+          end_sec: sc.end,
+          duration_sec: sc.duration,
+          mood: sc.mood,
+          visual_direction: sc.visualDirection,
+          narration: sc.narration,
+          subtitle_phrases: getAllPhrasesForText(sc.narration),
+        })),
+      };
+
+      els.jsonExportBox.textContent = JSON.stringify(jsonPayload, null, 2);
+
+      // Membuat perintah Termux + FFmpeg 1080x1920 yang merangkai klip 9 adegan dengan slow zoom & vignette
+      const sceneClipCommands = timeline
+        .map(
+          (sc) =>
+            `ffmpeg -y -loop 1 -i scene_${sc.scene}.jpg -t ${sc.duration} -vf "scale=1200:2133,zoompan=z='min(zoom+0.0008,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${sc.duration * 30}:s=1080x1920:fps=30,vignette=PI/4,format=yuv420p" -c:v libx264 -preset fast clip_${sc.scene}.mp4`
+        )
+        .join('\n');
+
+      const concatList = timeline.map((sc) => `file 'clip_${sc.scene}.mp4'`).join('\\n');
+
+      const ffmpegScript = `# 1. Buat klip vertikal 1080x1920 per adegan (30fps + slow zoom + vignette)
+${sceneClipCommands}
+
+# 2. Gabungkan 9 klip & tempelkan audio narasi + subtitle SRT
+printf "${concatList}\\n" > list.txt
+ffmpeg -y -f concat -safe 0 -i list.txt -i voiceover.mp3 \\
+  -vf "subtitles=subtitles.srt:force_style='FontName=Sans,FontSize=20,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=3,Alignment=2,MarginV=240'" \\
+  -c:v libx264 -crf 22 -preset medium -c:a aac -b:a 128k -shortest output_9x16.mp4`;
+
+      els.ffmpegExportBox.textContent = ffmpegScript;
+    }
+
+    /**
+     * Mengambil daftar frasa subtitle lengkap untuk satu narasi adegan.
+     */
+    function getAllPhrasesForText(text) {
+      const clean = (text || '').trim();
+      if (!clean) return [];
+      const parts = clean.split(/(?<=[.!?,;:])\s+/).map((s) => s.trim()).filter(Boolean);
+      const out = [];
+      for (const p of parts) {
+        if (out.length > 0 && out[out.length - 1].split(/\s+/).length < 4) {
+          out[out.length - 1] += ' ' + p;
+        } else {
+          out.push(p);
+        }
+      }
+      return out;
+    }
+
+    /**
+     * Mesin Anti-Duplikat: membuat skrip & proyek 9 adegan baru yang belum pernah dipakai.
+     */
+    function generateUniqueNewProject() {
+      // Cari sudut pandang yang belum pernah tercatat di localStorage
+      let unusedAngles = UNIQUE_DAILY_ANGLES.filter((item) => !state.usedAngles.includes(item.angleKey));
+
+      // Jika semua sudut pandang pada bank sudah terpakai, variasi dinamis ditambahkan agar tetap berbeda
+      let chosenBase;
+      let isFreshFromBank = false;
+
+      if (unusedAngles.length > 0) {
+        const pickIndex = Math.floor(Math.random() * unusedAngles.length);
+        chosenBase = unusedAngles[pickIndex];
+        isFreshFromBank = true;
+      } else {
+        const pickIndex = Math.floor(Math.random() * UNIQUE_DAILY_ANGLES.length);
+        chosenBase = UNIQUE_DAILY_ANGLES[pickIndex];
+      }
+
+      state.generationCounter += 1;
+      const runNum = state.generationCounter;
+
+      const uniqueAngleKey = isFreshFromBank
+        ? chosenBase.angleKey
+        : `${chosenBase.angleKey}_edisi_${runNum}`;
+
+      // Variasi judul & narasi mikro bila bank sudut pandang sudah berputar penuh
+      const variationSuffixes = [
+        'Dalam Keseharian Kerja & Rumah',
+        'Yang Sering Luput Kita Sadari',
+        'Saat Menjaga Keseimbangan Hidup',
+      ];
+      const suffix = variationSuffixes[(runNum - 1) % variationSuffixes.length];
+
+      const newTitle = isFreshFromBank
+        ? chosenBase.title
+        : `${chosenBase.title} (${suffix} #${runNum})`;
+
+      const builtScenes = chosenBase.beats.map((beat, idx) => {
+        let narrationText = beat.text;
+        if (!isFreshFromBank) {
+          if (idx === 0) {
+            narrationText = `Catatan ke-${runNum}: ${beat.text}`;
+          } else if (idx === chosenBase.beats.length - 1) {
+            narrationText = `${beat.text} Refleksi edisi ke-${runNum}.`;
+          }
+        }
+
+        return {
+          scene: idx + 1,
+          title: `Bagian ${idx + 1} · ${VISUAL_MOODS[beat.mood]?.label.split('·')[0].trim() || 'Refleksi'}`,
+          duration: beat.sec,
+          mood: beat.mood,
+          visualDirection: beat.dir,
+          narration: narrationText,
+        };
+      });
+
+      state.project = {
+        id: `gen-${Date.now()}-${runNum}`,
+        angleKey: uniqueAngleKey,
+        title: newTitle,
+        category: chosenBase.category,
+        scenes: builtScenes,
+      };
+
+      if (!state.usedAngles.includes(uniqueAngleKey)) {
+        state.usedAngles.push(uniqueAngleKey);
+      }
+      saveAntiRepetitionHistory();
+
+      // Reset waktu pemutaran ke awal & perbarui semua tampilan
+      stopSpeech();
+      state.currentTime = 0;
+      state.lastSpokenSceneIndex = -1;
+
+      renderScenesInspector();
+      updateUI();
+      showStatusMessage(
+        `Video baru #${runNum} dibuat dengan sudut pandang unik (${state.usedAngles.length} topik tercatat anti-duplikat).`
+      );
+    }
+
+    /**
+     * Mengatur perpindahan tab di dashboard agar tetap rapi di layar HP.
+     */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      els.tabButtons.forEach((btn) => {
+        const isActive = btn.getAttribute('data-tab') === tabName;
+        if (isActive) {
+          btn.classList.add('bg-emeraldBrand', 'text-white', 'shadow');
+          btn.classList.remove('text-slate-300', 'hover:bg-navyElevated', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-emeraldBrand', 'text-white', 'shadow');
+          btn.classList.add('text-slate-300', 'hover:bg-navyElevated', 'hover:text-white');
+        }
+      });
+
+      Object.entries(els.panels).forEach(([key, panel]) => {
+        if (key === tabName) {
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+        }
+      });
+    }
+
+    /**
+     * Menyalin teks ke clipboard menggunakan execCommand('copy') dengan fallback aman.
+     */
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.left = '-9999px';
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand('copy');
+        document.body.removeChild(helper);
+        showStatusMessage(successMsg);
+      } catch (err) {
+        showStatusMessage('Gagal menyalin otomatis. Silakan blok dan salin teks secara manual.');
+      }
+    }
+
+    /**
+     * Loop animasi utama pemutar video (60fps / requestAnimationFrame).
+     */
+    let lastFrameTimestamp = null;
+
+    function animationLoop(timestamp) {
+      if (lastFrameTimestamp === null) {
+        lastFrameTimestamp = timestamp;
+      }
+      const deltaSec = Math.min(0.25, (timestamp - lastFrameTimestamp) / 1000);
+      lastFrameTimestamp = timestamp;
+
+      if (state.isPlaying) {
+        const totalDur = getTotalDuration();
+        state.currentTime += deltaSec;
+
+        if (state.currentTime >= totalDur) {
+          state.currentTime = totalDur;
+          state.isPlaying = false;
+          state.lastSpokenSceneIndex = -1;
+          stopSpeech();
+          els.stageVoiceStatus.textContent = 'Selesai';
+        }
+      }
+
+      updateUI();
+      window.requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * Menghubungkan seluruh event listener antarmuka.
+     */
+    function bindEvents() {
+      // Tombol Generate Video Baru (Anti-Sama)
+      els.generateNewBtn.addEventListener('click', () => {
+        generateUniqueNewProject();
+      });
+
+      // Tombol Reset Riwayat Anti-Duplikat
+      els.resetHistoryBtn.addEventListener('click', () => {
+        state.usedAngles = [state.project.angleKey];
+        saveAntiRepetitionHistory();
+        showStatusMessage('Riwayat sudut pandang direset; topik aktif saat ini tetap dipertahankan.');
+      });
+
+      // Navigasi Tab
+      els.tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetTab = btn.getAttribute('data-tab');
+          if (targetTab) switchTab(targetTab);
+        });
+      });
+
+      // Tombol Putar / Jeda
+      els.playPauseBtn.addEventListener('click', () => {
+        const totalDur = getTotalDuration();
+        if (!state.isPlaying) {
+          if (state.currentTime >= totalDur - 0.05) {
+            state.currentTime = 0;
+          }
+          state.isPlaying = true;
+          state.lastSpokenSceneIndex = -1;
+          updateUI();
+        } else {
+          state.isPlaying = false;
+          stopSpeech();
+          els.stageVoiceStatus.textContent = 'Dijeda';
+          updateUI();
+        }
+      });
+
+      // Tombol Ulang dari 00:00
+      els.restartBtn.addEventListener('click', () => {
+        state.currentTime = 0;
+        state.lastSpokenSceneIndex = -1;
+        stopSpeech();
+        updateUI();
+        if (state.isPlaying) {
+          const firstScene = getSceneAtTime(0);
+          state.lastSpokenSceneIndex = firstScene.index;
+          speakSceneNarration(firstScene);
+        }
+      });
+
+      // Tombol Toggle Suara AI (TTS)
+      els.voiceToggleBtn.addEventListener('click', () => {
+        state.voiceEnabled = !state.voiceEnabled;
+        if (!state.voiceEnabled) {
+          stopSpeech();
+          els.stageVoiceStatus.textContent = 'Suara AI: OFF';
+        } else if (state.isPlaying) {
+          const activeScene = getSceneAtTime(state.currentTime);
+          speakSceneNarration(activeScene);
+        }
+        updateUI();
+      });
+
+      // Tombol Mute / Unmute Audio
+      els.muteToggleBtn.addEventListener('click', () => {
+        state.isMuted = !state.isMuted;
+        if (state.isMuted) {
+          stopSpeech();
+          els.stageVoiceStatus.textContent = 'Audio: Mute';
+        } else if (state.isPlaying && state.voiceEnabled) {
+          const activeScene = getSceneAtTime(state.currentTime);
+          speakSceneNarration(activeScene);
+        }
+        updateUI();
+      });
+
+      // Geser Scrubber Waktu
+      els.seekSlider.addEventListener('input', (e) => {
+        const nextVal = parseFloat(e.target.value);
+        if (!Number.isNaN(nextVal)) {
+          state.currentTime = nextVal;
+          state.lastSpokenSceneIndex = -1;
+          stopSpeech();
+          updateUI();
+        }
+      });
+
+      // Lompat ke tab edit adegan aktif
+      els.jumpToEditSceneBtn.addEventListener('click', () => {
+        switchTab('scenes');
+        const activeScene = getSceneAtTime(state.currentTime);
+        const card = els.scenesListContainer.querySelector(`[data-scene-card="${activeScene.index}"]`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+
+      // Tombol Salin JSON & Salin Script FFmpeg
+      els.copyJsonBtn.addEventListener('click', () => {
+        copyTextToClipboard(els.jsonExportBox.textContent || '', 'JSON Storyboard berhasil disalin.');
+      });
+
+      els.copyFfmpegBtn.addEventListener('click', () => {
+        copyTextToClipboard(els.ffmpegExportBox.textContent || '', 'Perintah Termux & FFmpeg berhasil disalin.');
+      });
+
+      // Redraw canvas saat orientasi/ukuran layar HP berubah
+      window.addEventListener('resize', () => {
+        updateUI();
+      });
+    }
+
+    /**
+     * Inisialisasi aplikasi saat halaman dimuat.
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAntiRepetitionHistory();
+      renderScenesInspector();
+      bindEvents();
+      updateUI();
+      window.requestAnimationFrame(animationLoop);
+    });
   </script>
 </body>
 </html>
