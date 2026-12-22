@@ -1,10 +1,16 @@
 import { createClient } from '@supabase/supabase-js';
 
+export interface Env {
+  SUPABASE_URL: string;
+  SUPABASE_ANON_KEY: string;
+}
+
 /**
- * Placeholder — DIISI DI TAHAP 2 (fokus Supabase).
+ * Client Supabase untuk Workers.
+ * Pakai anon key + RLS policy "read all" yang sudah kita buat.
  */
-export function getSupabase(env: { SUPABASE_URL: string; SUPABASE_ANON_KEY: string }) {
+export function getSupabase(env: Env) {
   return createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
-    auth: { persistSession: false },
+    auth: { persistSession: false, autoRefreshToken: false },
   });
 }
