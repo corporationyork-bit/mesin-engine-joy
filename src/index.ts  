@@ -1,44 +1,125 @@
-export type ProductType = 'template' | 'asset' | 'tool' | 'ebook';
-export type BizModel    = 'once' | 'subscription' | 'freemium';
-export type QCStatus    = 'PENDING' | 'LOLOS' | 'REVISI' | 'DITOLAK';
-export type PayMethod   = 'paypal' | 'mandiri';
-export type PayStatus   = 'pending' | 'verified' | 'rejected';
+import { Hono } from 'hono';
+import { getSupabase, type Env } from './db/supabase';
 
-export interface Product {
-  id: string;
-  name: string;
-  type: ProductType;
-  model: BizModel;
-  baseCost: number;
-  price: number;
-  manualPriceOverride: number | null; // Founder bisa ubah kapan saja
-  qcScore: number | null;             // 0..100
-  qcStatus: QCStatus;
-  revisionCount: number;              // max 3
-  releaseReady: boolean;              // teruji, tanpa kendala hingga release
-  status: 'draft' | 'live' | 'archived';
+const app = new Hono<{ Bindings: Env }>();
+
+// Dashboard statis dari /public
+app.get('/', (c) => c.redirect('/index.html'));
+
+// Health check
+app.get('/api/health', (c) =>
+  c.json({ ok: true, service: 'JOY CORPORATION', stage: 'supabase-connected' })
+);
+
+// ============================================
+// DASHBOARD API — baca 4 tabel sekaligus
+// ============================================
+app.get('/api/dashboard', async (c) => {
+  const supabase = getSupabase(c.env);
+
+  // 1. Produk (semua, urut terbaru)
+  const { data: products, error: e1 } = await supabase
+    .from('products')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  // 2. Transaksi terverifikasi (untuk hitung saldo)
+  const { data: txVerified, error: e2 } = await supabase
+    .from('transactions')
+    .select('amount')
+    .eq('status', 'verified')
+    .order('created_at', { ascending: false });
+
+  // 3. Transaksi terbaru (untuk log keuangan)
+  const { data: txAll, error: e3 } = await supabase
+    .from('transactions')
+    .select('*, products(name)')
+    .order('created_at', { ascending: false })
+    .limit(10);
+
+  // 4. Eskalasi belum resolved
+  const { data: escalations, error: e4 } = await supabase
+    .from('escalations')
+    .select('*')
+    .eq('resolved', false)
+    .order('created_at', { ascending: false });
+
+  // 5. QC logs terbaru
+  const { data: qcLogs, error: e5 } = await supabase
+    .from('qc_logs')
+    .select('*, products(name)')
+    .order('created_at', { ascending: false })
+    .limit(10);
+
+  if (e1 || e2 || e3 || e4 || e5) {
+    return c.json({ error: 'DB read failed', details: { e1, e2, e3, e4, e5 } }, 500);
+  }
+
+  // Hitung saldo = total transaksi verified
+  const saldo = (txVerified || []).reduce((sum, t) => sum + Number(t.amount), 0);
+
+  // Produk live
+  const produkLive = (products || []).filter(p => p.status === 'live').length;
+
+  // Eskalasi butuh keputusan
+  const butuhKeputusan = (escalations || []).length;
+
+  // QC terkini (ambil dari produk yang punya qc_score)
+  const qcTerkini = (products || [])
+    .filter(p => p.qc_score != null)
+    .map(p => ({ name: p.name, score: p.qc_score, status: p.qc_status }));
+
+  // Log keuangan (format untuk frontend)
+  const keuangan = (txAll || []).map(t => ({
+    product: t.products?.name || 'Unknown',
+    amount: Number(t.amount),
+    method: t.method,
+    status: t.status,
+    time: relativeTime(t.created_at),
+  }));
+
+  return c.json({
+    saldo,
+    produkLive,
+    butuhKeputusan,
+    eskalasi: escalations || [],
+    qc: qcTerkini,
+    keuangan,
+    products: products || [],
+  });
+});
+
+// ============================================
+// AKSI ESKALASI (Founder setujui/tolak)
+// ============================================
+app.post('/api/escalations/:id/resolve', async (c) => {
+  const { id } = c.req.param();
+  const { action } = await c.req.json<{ action: 'setuju' | 'tolak' | 'tanya' }>();
+
+  const supabase = getSupabase(c.env);
+
+  // Tandai resolved
+  const { error } = await supabase
+    .from('escalations')
+    .update({ resolved: true })
+    .eq('id', id);
+
+  if (error) return c.json({ error: error.message }, 500);
+
+  // TODO: kalau action='tanya', kirim notifikasi ke agensi (Tahap 3)
+  return c.json({ ok: true, action });
+});
+
+// Helper: relative time sederhana
+function relativeTime(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const menit = Math.floor(diff / 60000);
+  if (menit < 1) return 'baru saja';
+  if (menit < 60) return `${menit} menit lalu`;
+  const jam = Math.floor(menit / 60);
+  if (jam < 24) return `${jam} jam lalu`;
+  const hari = Math.floor(jam / 24);
+  return `${hari} hari lalu`;
 }
 
-export interface QCLog {
-  productId: string;
-  round: number;                      // 1..3
-  score: number;
-  verdict: QCStatus;
-  notes: string;
-}
-
-export interface Transaction {
-  id: string;
-  productId: string;
-  buyer: string;
-  amount: number;
-  method: PayMethod;
-  status: PayStatus;                  // mandiri: butuh verifikasi bukti transfer
-}
-
-export interface FounderEscalation {
-  id: string;
-  kind: 'price' | 'qc' | 'payment' | 'strategy';
-  message: string;
-  resolved: boolean;
-}
+export default app;
