@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>JOY CORPORATION — Dashboard</title>
+<title>JOY CORPORATION</title>
 <meta name="theme-color" content="#16181D"/>
 <style>
 :root{--bg:#16181D;--surface:#21252E;--surface2:#2A2F3A;--border:#2C313A;--text:#E8E2D6;--text-dim:#8A8F98;--accent:#C2924A;--pass:#6E8B74;--warn:#C2924A;--fail:#A45A52;--r:14px}
@@ -14,6 +14,7 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 .status-badge{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pass);background:rgba(110,139,116,0.1);padding:4px 10px;border-radius:999px}
 .blink{width:8px;height:8px;background:var(--pass);border-radius:50%;animation:blink 1.5s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.icon-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}
 .bell-btn{background:var(--surface2);border:1px solid var(--border);border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;color:var(--text);font-size:18px}
 .badge-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;background:var(--accent);border-radius:50%}
 .avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#1a1408;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
@@ -23,7 +24,6 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 .text-btn{background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer}
 .notif-list{list-style:none;max-height:300px;overflow-y:auto}
 .notif-item{padding:10px;border-bottom:1px solid var(--border);font-size:13px}
-.notif-item:last-child{border-bottom:none}
 .notif-item .time{font-size:11px;color:var(--text-dim);margin-top:4px}
 .main{padding:18px;max-width:1200px;margin:0 auto;display:grid;gap:14px;grid-template-columns:2fr 1fr}
 @media(max-width:900px){.main{grid-template-columns:1fr}}
@@ -48,10 +48,11 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 .badge.pass{background:var(--pass);color:#0e1210}
 .badge.warn{background:var(--warn);color:#1a1408}
 .badge.fail{background:var(--fail);color:#1a0d0c}
-.btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer}
+.btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:8px;font-size:12px;cursor:pointer}
 .btn.primary{background:var(--accent);color:#1a1408;border-color:var(--accent)}
 .btn.danger{background:var(--fail);color:#fff;border-color:var(--fail)}
-.rules-box{background:#1a1d24;padding:12px;border-radius:8px;font-size:13px;color:var(--text-dim);line-height:1.6}
+.btn.full{width:100%;margin-top:10px}
+.rules-box{background:#1a1d24;padding:12px;border-radius:8px;font-size:13px;color:var(--text-dim);line-height:1.6;white-space:pre-wrap}
 .rules-box strong{color:var(--text)}
 .progress-bar{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-top:8px}
 .progress-fill{height:100%;background:var(--accent);transition:width 0.3s}
@@ -61,61 +62,51 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 .chat-bubble.founder{align-self:flex-end;background:var(--accent);color:#1a1408;border-bottom-right-radius:4px}
 .chat-bubble.director{align-self:flex-start;background:var(--surface2);color:var(--text);border-bottom-left-radius:4px}
 .chat-bubble .time{font-size:10px;opacity:0.7;margin-top:4px;display:block}
-.chat-bubble a{color:inherit;text-decoration:underline}
 .chat-input-area{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
 .chat-input{flex:1;background:#1a1d24;border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;font-size:13px}
-.chat-input:focus{outline:none;border-color:var(--accent)}
-.icon-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}
-.icon-btn:hover{background:var(--border)}
-.icon-btn.recording{background:var(--fail);border-color:var(--fail);animation:blink 1s infinite}
-.footer{padding:18px;text-align:center;font-size:12px;color:var(--text-dim);display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-/* PIN SCREEN */
-.pin-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;padding:18px}
-.pin-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px 24px;max-width:360px;width:100%;text-align:center}
-.pin-box h2{font-size:18px;margin-bottom:6px}
-.pin-box p{font-size:12px;color:var(--text-dim);margin-bottom:18px}
-.pin-input{width:100%;background:#1a1d24;border:1px solid var(--border);color:var(--text);padding:14px;border-radius:8px;font-size:20px;text-align:center;letter-spacing:6px;margin-bottom:12px}
-.pin-input:focus{outline:none;border-color:var(--accent)}
-.pin-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pin-err{color:var(--fail);font-size:12px;margin-top:10px;min-height:16px}
-.role-tag{font-size:11px;color:var(--pass);background:rgba(110,139,116,0.15);padding:3px 8px;border-radius:999px;margin-left:8px}
-.viewer-only{display:none}
-body.is-viewer .viewer-only{display:none !important}
-body.is-viewer .founder-only{display:none !important}
+.footer{padding:18px;text-align:center;font-size:12px;color:var(--text-dim)}
+
+/* MODAL PENGATURAN */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.active{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);width:100%;max-width:500px;max-height:90vh;overflow-y:auto;padding:20px}
+.modal h2{margin-bottom:16px;font-size:16px}
+.modal label{font-size:12px;color:var(--text-dim);display:block;margin:12px 0 6px}
+.modal input,.modal select,.modal textarea{width:100%;background:#1a1d24;border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;font-size:13px}
+.modal textarea{min-height:100px;resize:vertical}
+.tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:8px}
+.tab{background:none;border:none;color:var(--text-dim);padding:6px 12px;cursor:pointer;font-size:12px;border-radius:6px}
+.tab.active{background:var(--surface2);color:var(--accent)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.team-item{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#1a1d24;border-radius:8px;margin-bottom:8px;font-size:13px}
+.module-check{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.module-check label{font-size:11px;display:flex;align-items:center;gap:4px;margin:0;cursor:pointer}
 </style>
 </head>
 <body>
 
-<!-- LAYAR PIN -->
-<div class="pin-overlay" id="pinOverlay">
-  <div class="pin-box">
-    <h2>🏢 JOY CORPORATION</h2>
-    <p>Masukkan PIN untuk masuk ke dashboard</p>
-    <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autofocus/>
-    <div class="pin-btns">
-      <button class="btn primary" onclick="checkPin()">Masuk</button>
-      <button class="btn" onclick="document.getElementById('pinInput').value=''">Reset</button>
-    </div>
-    <div class="pin-err" id="pinErr"></div>
-    <p style="font-size:11px;color:var(--text-dim);margin-top:18px">Founder: 1234 · Viewer: 5678</p>
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" style="position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div class="card" style="width:100%;max-width:400px">
+    <h2 style="margin-bottom:20px">🔐 Login JOY Corporation</h2>
+    <label>Email</label><input id="loginEmail" type="email" placeholder="email@kamu.com"/>
+    <label>Password</label><input id="loginPass" type="password" placeholder="••••••••"/>
+    <button class="btn primary full" onclick="doLogin()">Masuk</button>
+    <div id="loginErr" style="color:var(--fail);font-size:12px;margin-top:10px;min-height:16px"></div>
   </div>
 </div>
 
 <!-- DASHBOARD -->
-<header class="header founder-only">
+<div id="dashboardContent" style="display:none">
+<header class="header">
 <div class="brand"><div><h1>JOY CORPORATION</h1><p class="sub">Kantor Digital Produk Digital</p></div></div>
 <div class="header-right">
 <div class="status-badge"><div class="blink"></div> 24/7 AKTIF</div>
+<button class="icon-btn" id="btnSettings" title="Pengaturan">⚙️</button>
 <button class="bell-btn" id="bellBtn"><span>🔔</span><span class="badge-dot" id="bellDot" hidden></span></button>
-<div class="avatar" id="avatarBox" title="Founder">A</div>
-</div>
-</header>
-
-<header class="header viewer-only">
-<div class="brand"><div><h1>JOY CORPORATION</h1><p class="sub">Mode Pantau · Viewer</p></div></div>
-<div class="header-right">
-<div class="status-badge"><div class="blink"></div> 24/7 AKTIF</div>
-<button class="btn" onclick="logoutPin()" style="font-size:11px">Keluar</button>
+<div class="avatar" id="userAvatar">U</div>
+<button class="btn danger" onclick="doLogout()" style="margin-left:8px">Keluar</button>
 </div>
 </header>
 
@@ -125,14 +116,14 @@ body.is-viewer .founder-only{display:none !important}
 </div>
 
 <main class="main">
-<section class="metrics" style="grid-column:1/-1">
+<section class="metrics" style="grid-column: 1 / -1;">
   <div class="card metric"><div class="metric-label">Saldo Bulan Ini</div><div class="metric-value" id="mSaldo">Rp 0</div></div>
   <div class="card metric"><div class="metric-label">Produk Live</div><div class="metric-value" id="mProduk">0</div></div>
   <div class="card metric"><div class="metric-label">Target Harian</div><div class="metric-value accent" id="mTarget">0/3</div></div>
   <div class="card metric"><div class="metric-label">🔍 Antrian QC</div><div class="metric-value" id="mQC">0</div><div class="item-meta" id="tagQC">menunggu dicek</div></div>
 </section>
 
-<section class="card" style="grid-column:1/-1;border-left:4px solid var(--accent)">
+<section class="card" style="grid-column: 1 / -1; border-left: 4px solid var(--accent);">
   <div class="section-head"><h2>🎩 Meja Direktur (Eskalasi)</h2><span class="tag warn" id="tagEskalasi">0 butuh keputusan</span></div>
   <ul class="list" id="listEskalasi"><li class="empty">Tidak ada keputusan mendesak.</li></ul>
 </section>
@@ -143,31 +134,22 @@ body.is-viewer .founder-only{display:none !important}
     <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
     <div class="item-meta" style="margin-top:8px">Target: 3-5 produk berbeda per hari.</div>
   </section>
-
   <section class="card">
     <div class="section-head"><h2>📜 Peraturan Kantor</h2></div>
-    <div class="rules-box">
-      <strong>1. QC Ketat:</strong> Lolos otomatis jika skor ≥ 85/100.<br>
-      <strong>2. Revisi:</strong> Maksimal 3×, lalu DITOLAK.<br>
-      <strong>3. Harga:</strong> Divisi Keuangan (Pasar - 1~3%). Founder veto uang.<br>
-      <strong>4. Produk:</strong> SOP, Template, Database, Kalkulator, Studi Kasus, Cheat Sheet.<br>
-      <strong>5. Notifikasi:</strong> Hanya lewat dashboard (tanpa glow).
-    </div>
+    <div class="rules-box" id="displayRules">Memuat...</div>
   </section>
-
   <section class="card">
     <div class="section-head"><h2>💵 Dana Masuk (Menunggu)</h2><span class="tag warn" id="tagDana">0</span></div>
     <ul class="list" id="listDana"><li class="empty">Tidak ada dana menunggu.</li></ul>
   </section>
-
-  <section class="card">
+  <section class="card" id="produkSection">
     <div class="section-head"><h2>📦 Manajemen Produk</h2><span class="tag" id="tagProduk">0</span></div>
     <ul class="list" id="listProduk"><li class="empty">Memuat...</li></ul>
   </section>
 </div>
 
 <div style="display:grid;gap:14px">
-  <section class="card founder-only">
+  <section class="card">
     <div class="section-head"><h2>🤖 Chat Direktur</h2><button class="text-btn" onclick="clearChat()">Hapus</button></div>
     <div class="chat-container">
       <div class="chat-messages" id="chatMessages"></div>
@@ -180,15 +162,77 @@ body.is-viewer .founder-only{display:none !important}
       </div>
     </div>
   </section>
-
   <section class="card">
-    <div class="section-head"><h2>📝 Log Aktivitas</h2><button class="text-btn founder-only" onclick="clearLogs()">Hapus</button></div>
+    <div class="section-head"><h2>📝 Log Aktivitas</h2><button class="text-btn" onclick="clearLogs()">Hapus</button></div>
     <ul class="list" id="listLog"><li class="empty">Memuat...</li></ul>
   </section>
 </div>
 </main>
-
 <footer class="footer"><span>© JOY CORPORATION</span><span class="dim">Founder: Ade Kurnia Sandy</span></footer>
+</div>
+
+<!-- MODAL PENGATURAN -->
+<div class="modal-overlay" id="settingsModal">
+<div class="modal">
+  <div class="section-head"><h2>⚙️ Pengaturan Founder</h2><button class="text-btn" onclick="closeSettings()">Tutup</button></div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('tabTeam')">Tim & Akses</button>
+    <button class="tab" onclick="switchTab('tabTheme')">Tampilan</button>
+    <button class="tab" onclick="switchTab('tabRules')">Peraturan</button>
+    <button class="tab" onclick="switchTab('tabDanger')">Zona Bahaya</button>
+  </div>
+
+  <!-- TAB TIM -->
+  <div id="tabTeam" class="tab-content active">
+    <h3 style="font-size:14px;margin-bottom:10px">Tambah Akun Pemantauan</h3>
+    <label>Email User (Harus sudah terdaftar di Auth)</label>
+    <input id="newTeamEmail" placeholder="email@domain.com"/>
+    <label>Role</label>
+    <select id="newTeamRole"><option value="viewer">Viewer (Hanya Lihat)</option><option value="team">Team (Bantu Operasional)</option></select>
+    <label>Modul yang boleh diakses</label>
+    <div class="module-check">
+      <label><input type="checkbox" value="dashboard" checked> Dashboard</label>
+      <label><input type="checkbox" value="chat" checked> Chat</label>
+      <label><input type="checkbox" value="log" checked> Log</label>
+      <label><input type="checkbox" value="products"> Produk</label>
+    </div>
+    <button class="btn primary full" onclick="addTeamMember()">+ Tambah ke Tim</button>
+    <hr style="border-color:var(--border);margin:16px 0">
+    <h3 style="font-size:14px;margin-bottom:10px">Daftar Tim Aktif</h3>
+    <div id="teamList"></div>
+  </div>
+
+  <!-- TAB TAMPILAN -->
+  <div id="tabTheme" class="tab-content">
+    <label>Warna Aksen (Hex)</label>
+    <input id="setAccent" type="color" style="height:40px;padding:2px"/>
+    <label>URL Background Login (Kosongkan untuk default)</label>
+    <input id="setLoginBg" placeholder="https://..."/>
+    <label>URL Logo/Avatar (Kosongkan untuk default 'A')</label>
+    <input id="setLogo" placeholder="https://..."/>
+    <button class="btn primary full" onclick="saveTheme()">Simpan Tampilan</button>
+  </div>
+
+  <!-- TAB PERATURAN -->
+  <div id="tabRules" class="tab-content">
+    <label>Isi Peraturan Dashboard</label>
+    <textarea id="setRules"></textarea>
+    <button class="btn primary full" onclick="saveRules()">Simpan Peraturan</button>
+  </div>
+
+  <!-- TAB BAHAYA -->
+  <div id="tabDanger" class="tab-content">
+    <label>Ganti PIN Founder</label>
+    <input id="setNewPin" type="password" placeholder="PIN Baru (angka)"/>
+    <button class="btn primary full" onclick="changePin()">Update PIN</button>
+    <hr style="border-color:var(--border);margin:16px 0">
+    <h3 style="font-size:14px;color:var(--fail)">Reset Total</h3>
+    <p style="font-size:12px;color:var(--text-dim);margin:8px 0">Hapus semua data produk, transaksi, log, chat. Tidak bisa dibatalkan.</p>
+    <button class="btn danger full" onclick="resetData()">🗑 RESET SEMUA DATA</button>
+  </div>
+</div>
+</div>
+
 <script src="public/js/app.js"></script>
 </body>
 </html>
