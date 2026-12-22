@@ -1,16 +1,28 @@
+# ============================================
+# JOY CORPORATION — Cloudflare Workers Config
+# ============================================
+
 name = "joy-corporation"
 main = "src/index.ts"
 compatibility_date = "2025-01-01"
 
-# Aset frontend (dashboard dark matte + ikon) dilayani dari /public
+# Serve dashboard dari folder public/
 [assets]
 directory = "./public"
 binding = "ASSETS"
 
+# ============================================
+# VARS — non-rahasia, boleh di repo publik
+# ============================================
 [vars]
-# Non-rahasia — anon key boleh di repo publik
-SUPABASE_URL = "https://xxxx.supabase.co"
-SUPABASE_ANON_KEY = "eyJhbGciOi..."
+SUPABASE_URL = "https://laukqlxtjvdtyftatoit.supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhdWtxbHh0anZkdHlmdGF0b2l0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzczMzMsImV4cCI6MjExMzUxMzMzM30.zJT71-kI-bIXLDD1bJx_d57bRYDUg11XzTRbpWJdrQg"
 
-# Service-role key JANGAN di sini.
-# Pakai: wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+# ============================================
+# SECRETS — JANGAN di sini!
+# ============================================
+# Jalankan di terminal (butuh PC):
+#   wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+#   wrangler secret put GROQ_API_KEY
+#   wrangler secret put GEMINI_API_KEY
+#   wrangler secret put OPENROUTER_API_KEY
