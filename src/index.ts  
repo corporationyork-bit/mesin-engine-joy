@@ -6,23 +6,79 @@ export interface Env {
   SUPABASE_ANON_KEY: string;
 }
 
+const fmtTime = (iso: string): string => {
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return "baru saja";
+  if (m < 60) return `${m} menit lalu`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} jam lalu`;
+  return `${Math.floor(h / 24)} hari lalu`;
+};
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    // --- Health check ---
     if (url.pathname === "/api/health") {
-      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY);
       return Response.json({
         ok: true,
         service: "joy-corporation",
-        supabaseConfigured: Boolean(supabase && env.SUPABASE_URL),
+        supabaseConfigured: Boolean(env.SUPABASE_URL),
       });
     }
 
-    if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
+    // --- Dashboard API (baca 4 tabel Supabase) ---
+    if (url.pathname === "/api/dashboard") {
+      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY);
+
+      const [p, tv, ta, es, ql] = await Promise.all([
+        supabase.from("products").select("*").order("created_at", { ascending: false }),
+        supabase.from("transactions").select("amount").eq("status", "verified"),
+        supabase.from("transactions").select("*, products(name)").order("created_at", { ascending: false }).limit(10),
+        supabase.from("escalations").select("*").eq("resolved", false).order("created_at", { ascending: false }),
+        supabase.from("qc_logs").select("*, products(name)").order("created_at", { ascending: false }).limit(10),
+      ]);
+
+      if (p.error || tv.error || ta.error || es.error || ql.error) {
+        return Response.json({ error: "DB read failed", details: [p.error, tv.error, ta.error, es.error, ql.error] }, { status: 500 });
+      }
+
+      const saldo = (tv.data || []).reduce((s: number, t: any) => s + Number(t.amount), 0);
+      const produkLive = (p.data || []).filter((x: any) => x.status === "live").length;
+      const qcTerkini = (p.data || []).filter((x: any) => x.qc_score != null)
+        .map((x: any) => ({ name: x.name, score: x.qc_score, status: x.qc_status }));
+      const keuangan = (ta.data || []).map((t: any) => ({
+        product: t.products?.name || "Unknown",
+        amount: Number(t.amount),
+        method: t.method,
+        status: t.status,
+        time: fmtTime(t.created_at),
+      }));
+
+      return Response.json({
+        saldo,
+        produkLive,
+        butuhKeputusan: (es.data || []).length,
+        eskalasi: es.data || [],
+        qc: qcTerkini,
+        keuangan,
+        products: p.data || [],
+      });
     }
 
-    return new Response("OK", { status: 200 });
+    // --- Aksi Founder: setujui/tolak eskalasi ---
+    if (url.pathname.startsWith("/api/escalations/") && url.pathname.endsWith("/resolve") && request.method === "POST") {
+      const id = url.pathname.split("/")[3];
+      const { action } = (await request.json()) as { action: string };
+      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY);
+      const { error } = await supabase.from("escalations").update({ resolved: true }).eq("id", id);
+      if (error) return Response.json({ error: error.message }, { status: 500 });
+      return Response.json({ ok: true, action });
+    }
+
+    // --- Serve dashboard statis dari /public ---
+    return env.ASSETS.fetch(request);
   },
 };
