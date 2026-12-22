@@ -1,13 +1,13 @@
-/* Palet dark matte — DIEKSTRAK LANGSUNG dari logo Ade. Tanpa neon/glow. */
+/* Palet dark matte — diekstrak dari logo Ade. Tanpa neon/glow. */
 :root {
-  --bg:        #16181D;  /* charcoal-indigo matte */
-  --surface:   #21252E;  /* kartu */
-  --text:      #E8E2D6;  /* cream hangat */
-  --text-dim:  #8A8F98;  /* sekunder */
-  --accent:    #C2924A;  /* amber kalem (tanpa glow) */
-  --pass:      #6E8B74;  /* sage  = LOLOS */
-  --warn:      #C2924A;  /* amber = REVISI */
-  --fail:      #A45A52;  /* brick = DITOLAK */
+  --bg:       #16181D;
+  --surface:  #21252E;
+  --text:     #E8E2D6;
+  --text-dim: #8A8F98;
+  --accent:   #C2924A;  /* amber kalem */
+  --pass:     #6E8B74;  /* sage  = LOLOS */
+  --warn:     #C2924A;  /* amber = REVISI */
+  --fail:     #A45A52;  /* brick = DITOLAK */
   --radius: 14px;
 }
 * { box-sizing: border-box; margin: 0; }
