@@ -1,48 +1,68 @@
-// ============ DATA DUMMY (nanti diganti Supabase) ============
-const DATA = {
-  saldo: 12750000,
-  produkLive: 8,
-  notifikasi: [
-    { id: 1, type: 'money', text: 'Produk "Template Landing Page SaaS" terjual — Rp 450.000 masuk ke keuangan.', time: '2 menit lalu', read: false },
-    { id: 2, type: 'qc', text: 'QC: "Preset Lightroom Urban" lolos dengan skor 92/100. Otomatis masuk katalog.', time: '15 menit lalu', read: false },
-    { id: 3, type: 'escalation', text: 'Direktur butuh keputusan: Agensi "Pixel Studio" minta refund Rp 1.200.000. Alasan: file tidak sesuai preview.', time: '1 jam lalu', read: false },
-    { id: 4, type: 'report', text: 'Laporan harian siap ditinjau: 12 penjualan, 3 produk baru, 1 eskalasi.', time: '8 jam lalu', read: true },
-  ],
-  eskalasi: [
-    { id: 'e1', title: 'Refund Agensi Pixel Studio', meta: 'Rp 1.200.000 · 1 jam lalu', kind: 'payment' },
-  ],
-  qc: [
-    { name: 'Preset Lightroom Urban', score: 92, status: 'LOLOS' },
-    { name: 'Template Dashboard Admin', score: 78, status: 'REVISI' },
-    { name: 'E-book SEO 2026', score: 45, status: 'DITOLAK' },
-  ],
-  keuangan: [
-    { product: 'Template Landing Page SaaS', amount: 450000, method: 'PayPal', time: '2 menit lalu' },
-    { product: 'Icon Pack Minimalist', amount: 180000, method: 'Mandiri', time: '3 jam lalu' },
-    { product: 'Plugin WordPress SEO', amount: 320000, method: 'PayPal', time: '1 hari lalu' },
-  ],
+// ============ STATE ============
+let DATA = {
+  saldo: 0,
+  produkLive: 0,
+  butuhKeputusan: 0,
+  eskalasi: [],
+  qc: [],
+  keuangan: [],
 };
 
+const fmt = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+
+// ============ FETCH DARI SUPABASE ============
+async function loadDashboard() {
+  try {
+    const res = await fetch('/api/dashboard');
+    if (!res.ok) throw new Error('API error');
+    DATA = await res.json();
+    renderAll();
+  } catch (err) {
+    console.error('Gagal load dashboard:', err);
+    document.getElementById('mSaldo').textContent = 'Error';
+  }
+}
+
 // ============ RENDER ============
-const fmt = (n) => 'Rp ' + n.toLocaleString('id-ID');
+function renderAll() {
+  renderMetrics();
+  renderNotif();
+  renderEskalasi();
+  renderQC();
+  renderKeuangan();
+}
 
 function renderMetrics() {
   document.getElementById('mSaldo').textContent = fmt(DATA.saldo);
   document.getElementById('mProduk').textContent = DATA.produkLive;
-  const belumDibaca = DATA.notifikasi.filter(n => !n.read && n.type === 'escalation').length;
-  document.getElementById('mKeputusan').textContent = belumDibaca + DATA.eskalasi.length;
+  document.getElementById('mKeputusan').textContent = DATA.butuhKeputusan;
 }
 
 function renderNotif() {
   const list = document.getElementById('notifList');
-  const unread = DATA.notifikasi.filter(n => !n.read).length;
+  const notifs = [
+    ...DATA.keuangan.map(k => ({
+      type: 'money',
+      text: `Produk "${k.product}" terjual — ${fmt(k.amount)} masuk (${k.method}).`,
+      time: k.time,
+      read: k.status === 'verified',
+    })),
+    ...DATA.eskalasi.map(e => ({
+      type: 'escalation',
+      text: `Direktur butuh keputusan: ${e.message}`,
+      time: relativeTime(e.created_at),
+      read: false,
+    })),
+  ];
+
+  const unread = notifs.filter(n => !n.read).length;
   document.getElementById('bellDot').hidden = unread === 0;
 
-  if (DATA.notifikasi.length === 0) {
-    list.innerHTML = '<li class="empty">Tidak ada notifikasi.</li>';
+  if (notifs.length === 0) {
+    list.innerHTML = '<li class="notif-item">Tidak ada notifikasi.</li>';
     return;
   }
-  list.innerHTML = DATA.notifikasi.map(n => `
+  list.innerHTML = notifs.map(n => `
     <li class="notif-item" style="${n.read ? 'opacity:0.6' : ''}">
       <div>${n.text}</div>
       <div class="time">${n.time}</div>
@@ -61,10 +81,10 @@ function renderEskalasi() {
   list.innerHTML = DATA.eskalasi.map(e => `
     <li>
       <div class="item-head">
-        <span class="item-title">${e.title}</span>
+        <span class="item-title">${e.kind.toUpperCase()}: ${e.message}</span>
         <span class="tag warn">Butuh keputusan</span>
       </div>
-      <div class="item-meta">${e.meta}</div>
+      <div class="item-meta">${relativeTime(e.created_at)}</div>
       <div class="item-actions">
         <button class="btn primary" onclick="handleEskalasi('${e.id}', 'setuju')">Setujui</button>
         <button class="btn" onclick="handleEskalasi('${e.id}', 'tolak')">Tolak</button>
@@ -76,6 +96,10 @@ function renderEskalasi() {
 
 function renderQC() {
   const list = document.getElementById('listQC');
+  if (DATA.qc.length === 0) {
+    list.innerHTML = '<li class="empty">Belum ada produk di-QC.</li>';
+    return;
+  }
   list.innerHTML = DATA.qc.map(q => {
     const cls = q.status === 'LOLOS' ? 'pass' : q.status === 'REVISI' ? 'warn' : 'fail';
     return `
@@ -92,13 +116,17 @@ function renderQC() {
 
 function renderKeuangan() {
   const list = document.getElementById('listKeuangan');
+  if (DATA.keuangan.length === 0) {
+    list.innerHTML = '<li class="empty">Belum ada transaksi.</li>';
+    return;
+  }
   list.innerHTML = DATA.keuangan.map(k => `
     <li>
       <div class="item-head">
         <span class="item-title">${k.product}</span>
         <span style="color:var(--pass);font-weight:600">+${fmt(k.amount)}</span>
       </div>
-      <div class="item-meta">${k.method} · ${k.time}</div>
+      <div class="item-meta">${k.method} · ${k.status} · ${k.time}</div>
     </li>
   `).join('');
 }
@@ -112,9 +140,7 @@ bellBtn.addEventListener('click', () => {
 });
 
 document.getElementById('markAllRead').addEventListener('click', () => {
-  DATA.notifikasi.forEach(n => n.read = true);
-  renderNotif();
-  renderMetrics();
+  notifPanel.hidden = true;
 });
 
 document.addEventListener('click', (e) => {
@@ -123,17 +149,32 @@ document.addEventListener('click', (e) => {
   }
 });
 
-function handleEskalasi(id, action) {
-  const labels = { setuju: 'Disetujui', tolak: 'Ditolak', tanya: 'Permintaan penjelasan dikirim' };
-  alert(`${labels[action]} — (Tahap 2: akan tersimpan ke Supabase)`);
-  DATA.eskalasi = DATA.eskalasi.filter(e => e.id !== id);
-  renderEskalasi();
-  renderMetrics();
+async function handleEskalasi(id, action) {
+  try {
+    const res = await fetch(`/api/escalations/${id}/resolve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action }),
+    });
+    if (!res.ok) throw new Error('Gagal');
+    alert(`Eskalasi ${action} — tersimpan ke database.`);
+    await loadDashboard(); // refresh
+  } catch (err) {
+    alert('Gagal menyimpan: ' + err.message);
+  }
+}
+
+// Helper
+function relativeTime(iso) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const menit = Math.floor(diff / 60000);
+  if (menit < 1) return 'baru saja';
+  if (menit < 60) return `${menit} menit lalu`;
+  const jam = Math.floor(menit / 60);
+  if (jam < 24) return `${jam} jam lalu`;
+  const hari = Math.floor(jam / 24);
+  return `${hari} hari lalu`;
 }
 
 // ============ INIT ============
-renderMetrics();
-renderNotif();
-renderEskalasi();
-renderQC();
-renderKeuangan();
+loadDashboard();
