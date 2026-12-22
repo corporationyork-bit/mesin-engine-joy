@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JOY CORPORATION — Dashboard Founder</title>
+  <link rel="icon" href="public/icons/favicon-32.png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="public/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="public/manifest.webmanifest" />
+  <meta name="theme-color" content="#16181D" />
+  <link rel="stylesheet" href="public/styles/theme.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="public/icons/icon-192.png" alt="JOY" class="brand-icon" />
+      <div>
+        <h1>JOY CORPORATION</h1>
+        <p class="sub">Kantor Digital Produk Digital</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="bell-btn" id="bellBtn" aria-label="Notifikasi">
+        <span class="bell-icon">🔔</span>
+        <span class="badge-dot" id="bellDot" hidden></span>
+      </button>
+      <div class="avatar" title="Ade Kurnia Sandy — Founder">A</div>
+    </div>
+  </header>
+
+  <div class="notif-panel" id="notifPanel" hidden>
+    <div class="notif-header">
+      <h3>Notifikasi</h3>
+      <button class="text-btn" id="markAllRead">Tandai sudah dibaca</button>
+    </div>
+    <ul class="notif-list" id="notifList"></ul>
+  </div>
+
+  <main class="main">
+    <section class="metrics">
+      <div class="card metric"><div class="metric-label">Saldo Bulan Ini</div><div class="metric-value" id="mSaldo">Rp 0</div></div>
+      <div class="card metric"><div class="metric-label">Produk Live</div><div class="metric-value" id="mProduk">0</div></div>
+      <div class="card metric"><div class="metric-label">Menunggu Keputusan</div><div class="metric-value accent" id="mKeputusan">0</div></div>
+    </section>
+
+    <section class="card section">
+      <div class="section-head"><h2>🎩 Meja Direktur</h2><span class="tag warn" id="tagEskalasi">0 butuh keputusan</span></div>
+      <ul class="list" id="listEskalasi"><li class="empty">Belum ada keputusan yang butuh Anda.</li></ul>
+    </section>
+
+    <section class="card section">
+      <div class="section-head"><h2>🔍 QC Terkini</h2><span class="tag">Lolos otomatis ≥ 85/100</span></div>
+      <ul class="list" id="listQC"></ul>
+    </section>
+
+    <section class="card section">
+      <div class="section-head"><h2>💰 Log Pemasukan</h2><span class="tag">Otomatis dicatat</span></div>
+      <ul class="list" id="listKeuangan"></ul>
+    </section>
+  </main>
+
+  <footer class="footer"><span>© JOY CORPORATION</span><span class="dim">Founder: Ade Kurnia Sandy</span></footer>
+  <script src="public/js/app.js"></script>
+</body>
+</html>
