@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>JOY — Portal Agency</title>
+<meta name="theme-color" content="#16181D"/>
+<style>
+:root{--bg:#16181D;--surface:#21252E;--surface2:#2A2F3A;--border:#2C313A;--text:#E8E2D6;--dim:#8A8F98;--accent:#C2924A;--pass:#6E8B74;--fail:#A45A52;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.5;min-height:100vh}
+.h{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.h h1{font-size:15px}.h a{color:var(--accent);text-decoration:none;font-size:12px}
+.wrap{padding:18px;max-width:640px;margin:auto;display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.card h2{font-size:15px;margin-bottom:12px}
+label{font-size:12px;color:var(--dim);display:block;margin:10px 0 4px}
+input,select,textarea{width:100%;background:#1a1d24;border:1px solid var(--border);color:var(--text);padding:11px;border-radius:8px;font-size:14px;font-family:inherit}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.btn{width:100%;background:var(--accent);color:#1a1408;border:none;padding:13px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:14px;font-size:14px}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--text);margin:8px 0;cursor:pointer}
+.check input{width:auto;margin-top:3px}
+.hint{font-size:11px;color:var(--dim);margin-top:4px}
+.ok{color:var(--pass);text-align:center;padding:14px;font-size:14px}
+.err{color:var(--fail);font-size:12px;margin-top:8px;min-height:16px}
+.row{display:flex;gap:8px}
+.row .btn{margin-top:0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header class="h"><h1>🏢 JOY — Portal Agency</h1><a href="index.html">Founder →</a></header>
+
+<!-- LOGIN -->
+<main class="wrap" id="authBox">
+  <div class="card">
+    <h2 id="authTitle">Login / Daftar</h2>
+    <label>Email</label><input id="email" type="email" placeholder="agency@email.com"/>
+    <label>Password</label><input id="pass" type="password" placeholder="min 6 karakter"/>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" onclick="doLogin()">Login</button>
+      <button class="btn ghost" onclick="doSignup()">Daftar</button>
+    </div>
+    <div class="err" id="authErr"></div>
+    <p class="hint">Daftar dulu kalau belum punya akun agency. Setelah daftar, langsung bisa login (email confirmation sudah dimatikan).</p>
+  </div>
+</main>
+
+<!-- FORM PRODUK -->
+<main class="wrap hidden" id="formBox">
+  <div class="card">
+    <h2>📦 Kirim Produk Baru</h2>
+    <label>Judul Produk</label><input id="title" placeholder="misal: SOP Riset Produk Digital"/>
+    <label>Jenis (pilih 1)</label>
+    <select id="type">
+      <option value="SOP">Framework & SOP Siap Pakai</option>
+      <option value="Template">Template, Script & Prompt</option>
+      <option value="Database">Database Kurasi & Direktori</option>
+      <option value="Kalkulator">Kalkulator / Rumus / Matriks</option>
+      <option value="Studi Kasus">Studi Kasus & Breakdown</option>
+      <option value="Cheat Sheet">Cheat Sheet 1 Halaman</option>
+    </select>
+    <label>Deskripsi — Janji Hasil (masalah apa diselesaikan, untuk siapa, estimasi waktu pakai)</label>
+    <textarea id="desc" placeholder="Contoh: Shortcut riset produk buat creator yang mentok ide. Siap pakai dalam 30 menit."></textarea>
+
+    <label>Checklist Isi (centang yang ADA di PDF)</label>
+    <label class="check"><input type="checkbox" id="c1"/> Framework/SOP langkah-demi-langkah</label>
+    <label class="check"><input type="checkbox" id="c2"/> Template/Script/Prompt siap ubah</label>
+    <label class="check"><input type="checkbox" id="c3"/> Database/Direktori kurasi (bukan link mentah)</label>
+    <label class="check"><input type="checkbox" id="c4"/> Kalkulator/Matriks keputusan</label>
+    <label class="check"><input type="checkbox" id="c5"/> Studi kasus nyata (angka sebelum–sesudah)</label>
+    <label class="check"><input type="checkbox" id="c6"/> Cheat sheet / ringkasan 1 halaman</label>
+    <label class="check"><input type="checkbox" id="c7"/> Struktur halaman lengkap (Judul, Navigasi, Inti, Jebakan, Bonus)</label>
+
+    <label>File PDF Produk</label>
+    <input id="pdf" type="file" accept="application/pdf"/>
+    <label>Cover / Thumbnail (PNG/JPG)</label>
+    <input id="cover" type="file" accept="image/*"/>
+
+    <button class="btn" onclick="submitProduct()">🚀 Kirim untuk QC</button>
+    <button class="btn ghost" onclick="logout()">Keluar</button>
+    <div class="err" id="formErr"></div>
+  </div>
+</main>
+
+<!-- SUKSES -->
+<main class="wrap hidden" id="doneBox">
+  <div class="card ok">✅ Produk terkirim ke antrian QC.<br><span class="hint">Status: SUBMITTED. Founder akan cek skor & keunikan. Kamu akan dapat kabar kalau perlu revisi.</span>
+    <button class="btn" style="margin-top:14px" onclick="resetForm()">Kirim Produk Lain</button>
+  </div>
+</main>
+
+<script src="js/submit.js"></script>
+</body>
+</html>
