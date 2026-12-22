@@ -1,0 +1,14 @@
+name = "joy-corporation"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# Aset frontend (dashboard dark matte) dilayani dari /public
+assets = { directory = "./public" }
+
+[vars]
+# Non-rahasia — anon key boleh di repo publik
+SUPABASE_URL = "https://xxxx.supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOi..."   # ganti nanti di tahap 2
+
+# Service-role key JANGAN di sini — pakai:
+#   wrangler secret put SUPABASE_SERVICE_ROLE_KEY
