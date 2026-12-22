@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>JOY CORPORATION — Dashboard Founder</title>
+<title>JOY CORPORATION — Dashboard</title>
 <meta name="theme-color" content="#16181D"/>
 <style>
 :root{--bg:#16181D;--surface:#21252E;--surface2:#2A2F3A;--border:#2C313A;--text:#E8E2D6;--text-dim:#8A8F98;--accent:#C2924A;--pass:#6E8B74;--warn:#C2924A;--fail:#A45A52;--r:14px}
@@ -69,15 +69,53 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 .icon-btn:hover{background:var(--border)}
 .icon-btn.recording{background:var(--fail);border-color:var(--fail);animation:blink 1s infinite}
 .footer{padding:18px;text-align:center;font-size:12px;color:var(--text-dim);display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+/* PIN SCREEN */
+.pin-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;padding:18px}
+.pin-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px 24px;max-width:360px;width:100%;text-align:center}
+.pin-box h2{font-size:18px;margin-bottom:6px}
+.pin-box p{font-size:12px;color:var(--text-dim);margin-bottom:18px}
+.pin-input{width:100%;background:#1a1d24;border:1px solid var(--border);color:var(--text);padding:14px;border-radius:8px;font-size:20px;text-align:center;letter-spacing:6px;margin-bottom:12px}
+.pin-input:focus{outline:none;border-color:var(--accent)}
+.pin-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pin-err{color:var(--fail);font-size:12px;margin-top:10px;min-height:16px}
+.role-tag{font-size:11px;color:var(--pass);background:rgba(110,139,116,0.15);padding:3px 8px;border-radius:999px;margin-left:8px}
+.viewer-only{display:none}
+body.is-viewer .viewer-only{display:none !important}
+body.is-viewer .founder-only{display:none !important}
 </style>
 </head>
 <body>
-<header class="header">
+
+<!-- LAYAR PIN -->
+<div class="pin-overlay" id="pinOverlay">
+  <div class="pin-box">
+    <h2>🏢 JOY CORPORATION</h2>
+    <p>Masukkan PIN untuk masuk ke dashboard</p>
+    <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autofocus/>
+    <div class="pin-btns">
+      <button class="btn primary" onclick="checkPin()">Masuk</button>
+      <button class="btn" onclick="document.getElementById('pinInput').value=''">Reset</button>
+    </div>
+    <div class="pin-err" id="pinErr"></div>
+    <p style="font-size:11px;color:var(--text-dim);margin-top:18px">Founder: 1234 · Viewer: 5678</p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<header class="header founder-only">
 <div class="brand"><div><h1>JOY CORPORATION</h1><p class="sub">Kantor Digital Produk Digital</p></div></div>
 <div class="header-right">
 <div class="status-badge"><div class="blink"></div> 24/7 AKTIF</div>
 <button class="bell-btn" id="bellBtn"><span>🔔</span><span class="badge-dot" id="bellDot" hidden></span></button>
-<div class="avatar" title="Ade Kurnia Sandy — Founder">A</div>
+<div class="avatar" id="avatarBox" title="Founder">A</div>
+</div>
+</header>
+
+<header class="header viewer-only">
+<div class="brand"><div><h1>JOY CORPORATION</h1><p class="sub">Mode Pantau · Viewer</p></div></div>
+<div class="header-right">
+<div class="status-badge"><div class="blink"></div> 24/7 AKTIF</div>
+<button class="btn" onclick="logoutPin()" style="font-size:11px">Keluar</button>
 </div>
 </header>
 
@@ -87,20 +125,18 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 </div>
 
 <main class="main">
-<!-- METRIK ATAS (Full Width) -->
-<section class="metrics" style="grid-column: 1 / -1;">
+<section class="metrics" style="grid-column:1/-1">
   <div class="card metric"><div class="metric-label">Saldo Bulan Ini</div><div class="metric-value" id="mSaldo">Rp 0</div></div>
   <div class="card metric"><div class="metric-label">Produk Live</div><div class="metric-value" id="mProduk">0</div></div>
   <div class="card metric"><div class="metric-label">Target Harian</div><div class="metric-value accent" id="mTarget">0/3</div></div>
+  <div class="card metric"><div class="metric-label">🔍 Antrian QC</div><div class="metric-value" id="mQC">0</div><div class="item-meta" id="tagQC">menunggu dicek</div></div>
 </section>
 
-<!-- MEJA DIREKTUR (Kotak Baru Full Width) -->
-<section class="card" style="grid-column: 1 / -1; border-left: 4px solid var(--accent);">
+<section class="card" style="grid-column:1/-1;border-left:4px solid var(--accent)">
   <div class="section-head"><h2>🎩 Meja Direktur (Eskalasi)</h2><span class="tag warn" id="tagEskalasi">0 butuh keputusan</span></div>
   <ul class="list" id="listEskalasi"><li class="empty">Tidak ada keputusan mendesak.</li></ul>
 </section>
 
-<!-- KOLOM KIRI -->
 <div style="display:grid;gap:14px">
   <section class="card">
     <div class="section-head"><h2>📊 Progres Produksi</h2><span class="tag" id="tagProgres">0%</span></div>
@@ -130,9 +166,8 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
   </section>
 </div>
 
-<!-- KOLOM KANAN -->
 <div style="display:grid;gap:14px">
-  <section class="card">
+  <section class="card founder-only">
     <div class="section-head"><h2>🤖 Chat Direktur</h2><button class="text-btn" onclick="clearChat()">Hapus</button></div>
     <div class="chat-container">
       <div class="chat-messages" id="chatMessages"></div>
@@ -147,7 +182,7 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
   </section>
 
   <section class="card">
-    <div class="section-head"><h2>📝 Log Aktivitas</h2><button class="text-btn" onclick="clearLogs()">Hapus</button></div>
+    <div class="section-head"><h2>📝 Log Aktivitas</h2><button class="text-btn founder-only" onclick="clearLogs()">Hapus</button></div>
     <ul class="list" id="listLog"><li class="empty">Memuat...</li></ul>
   </section>
 </div>
