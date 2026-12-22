@@ -1,0 +1,5 @@
+{
+  "name":"JOY CORPORATION","short_name":"JOY","start_url":"/mesin-engine-joy/index.html",
+  "display":"standalone","background_color":"#16181D","theme_color":"#16181D",
+  "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"}]
+}
