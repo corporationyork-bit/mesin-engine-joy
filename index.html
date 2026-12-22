@@ -9,8 +9,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.5;min-height:100vh}
 .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.brand h1{font-size:16px;font-weight:700}
-.brand .sub{font-size:11px;color:var(--text-dim)}
+.brand h1{font-size:16px;font-weight:700}.brand .sub{font-size:11px;color:var(--text-dim)}
 .header-right{display:flex;gap:12px;align-items:center}
 .status-badge{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pass);background:rgba(110,139,116,0.1);padding:4px 10px;border-radius:999px}
 .blink{width:8px;height:8px;background:var(--pass);border-radius:50%;animation:blink 1.5s infinite}
@@ -28,7 +27,7 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 .notif-item .time{font-size:11px;color:var(--text-dim);margin-top:4px}
 .main{padding:18px;max-width:1200px;margin:0 auto;display:grid;gap:14px;grid-template-columns:2fr 1fr}
 @media(max-width:900px){.main{grid-template-columns:1fr}}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;grid-column:1/-1}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px}
 .metric-label{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px}
 .metric-value{font-size:24px;font-weight:700;margin-top:6px}
@@ -48,6 +47,7 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 .badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
 .badge.pass{background:var(--pass);color:#0e1210}
 .badge.warn{background:var(--warn);color:#1a1408}
+.badge.fail{background:var(--fail);color:#1a0d0c}
 .btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer}
 .btn.primary{background:var(--accent);color:#1a1408;border-color:var(--accent)}
 .btn.danger{background:var(--fail);color:#fff;border-color:var(--fail)}
@@ -57,7 +57,7 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 .progress-fill{height:100%;background:var(--accent);transition:width 0.3s}
 .chat-container{display:flex;flex-direction:column;height:400px}
 .chat-messages{flex:1;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column;gap:10px}
-.chat-bubble{max-width:80%;padding:10px 14px;border-radius:12px;font-size:13px;position:relative}
+.chat-bubble{max-width:80%;padding:10px 14px;border-radius:12px;font-size:13px;position:relative;word-break:break-word}
 .chat-bubble.founder{align-self:flex-end;background:var(--accent);color:#1a1408;border-bottom-right-radius:4px}
 .chat-bubble.director{align-self:flex-start;background:var(--surface2);color:var(--text);border-bottom-left-radius:4px}
 .chat-bubble .time{font-size:10px;opacity:0.7;margin-top:4px;display:block}
@@ -87,33 +87,40 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 </div>
 
 <main class="main">
+<!-- METRIK ATAS (Full Width) -->
+<section class="metrics" style="grid-column: 1 / -1;">
+  <div class="card metric"><div class="metric-label">Saldo Bulan Ini</div><div class="metric-value" id="mSaldo">Rp 0</div></div>
+  <div class="card metric"><div class="metric-label">Produk Live</div><div class="metric-value" id="mProduk">0</div></div>
+  <div class="card metric"><div class="metric-label">Target Harian</div><div class="metric-value accent" id="mTarget">0/3</div></div>
+</section>
+
+<!-- MEJA DIREKTUR (Kotak Baru Full Width) -->
+<section class="card" style="grid-column: 1 / -1; border-left: 4px solid var(--accent);">
+  <div class="section-head"><h2>🎩 Meja Direktur (Eskalasi)</h2><span class="tag warn" id="tagEskalasi">0 butuh keputusan</span></div>
+  <ul class="list" id="listEskalasi"><li class="empty">Tidak ada keputusan mendesak.</li></ul>
+</section>
+
 <!-- KOLOM KIRI -->
 <div style="display:grid;gap:14px">
-  <section class="metrics">
-    <div class="card metric"><div class="metric-label">Saldo Bulan Ini</div><div class="metric-value" id="mSaldo">Rp 0</div></div>
-    <div class="card metric"><div class="metric-label">Produk Live</div><div class="metric-value" id="mProduk">0</div></div>
-    <div class="card metric"><div class="metric-label">Target Harian</div><div class="metric-value accent" id="mTarget">0/3</div></div>
-  </section>
-
   <section class="card">
     <div class="section-head"><h2>📊 Progres Produksi</h2><span class="tag" id="tagProgres">0%</span></div>
     <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
-    <div class="item-meta" style="margin-top:8px">Target: 3-5 produk berbeda per hari. Status QC & Rilis.</div>
+    <div class="item-meta" style="margin-top:8px">Target: 3-5 produk berbeda per hari.</div>
   </section>
 
   <section class="card">
     <div class="section-head"><h2>📜 Peraturan Kantor</h2></div>
     <div class="rules-box">
-      <strong>1. QC Ketat:</strong> Lolos otomatis jika skor ≥ 85/100 DAN teruji.<br>
-      <strong>2. Revisi:</strong> Maksimal 3×, lalu DITOLAK permanen.<br>
-      <strong>3. Harga:</strong> Ditetapkan Divisi Keuangan (Riset pasar - 1~3%). Founder veto uang.<br>
-      <strong>4. Produk:</strong> Campuran (SOP, Template, Database, Kalkulator, Studi Kasus, Cheat Sheet).<br>
-      <strong>5. Notifikasi:</strong> Hanya lewat dashboard (lonceng, titik amber, tanpa glow).
+      <strong>1. QC Ketat:</strong> Lolos otomatis jika skor ≥ 85/100.<br>
+      <strong>2. Revisi:</strong> Maksimal 3×, lalu DITOLAK.<br>
+      <strong>3. Harga:</strong> Divisi Keuangan (Pasar - 1~3%). Founder veto uang.<br>
+      <strong>4. Produk:</strong> SOP, Template, Database, Kalkulator, Studi Kasus, Cheat Sheet.<br>
+      <strong>5. Notifikasi:</strong> Hanya lewat dashboard (tanpa glow).
     </div>
   </section>
 
   <section class="card">
-    <div class="section-head"><h2>💵 Dana Masuk (Menunggu Konfirmasi)</h2><span class="tag warn" id="tagDana">0</span></div>
+    <div class="section-head"><h2>💵 Dana Masuk (Menunggu)</h2><span class="tag warn" id="tagDana">0</span></div>
     <ul class="list" id="listDana"><li class="empty">Tidak ada dana menunggu.</li></ul>
   </section>
 
@@ -126,7 +133,7 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 <!-- KOLOM KANAN -->
 <div style="display:grid;gap:14px">
   <section class="card">
-    <div class="section-head"><h2>🤖 Chat Direktur</h2><button class="text-btn" onclick="clearChat()">Hapus Chat</button></div>
+    <div class="section-head"><h2>🤖 Chat Direktur</h2><button class="text-btn" onclick="clearChat()">Hapus</button></div>
     <div class="chat-container">
       <div class="chat-messages" id="chatMessages"></div>
       <div class="chat-input-area">
@@ -140,13 +147,8 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
   </section>
 
   <section class="card">
-    <div class="section-head"><h2>📝 Log Aktivitas</h2><button class="text-btn" onclick="clearLogs()">Hapus Log</button></div>
+    <div class="section-head"><h2>📝 Log Aktivitas</h2><button class="text-btn" onclick="clearLogs()">Hapus</button></div>
     <ul class="list" id="listLog"><li class="empty">Memuat...</li></ul>
-  </section>
-
-  <section class="card">
-    <div class="section-head"><h2>🎩 Meja Direktur (Eskalasi)</h2><span class="tag warn" id="tagEskalasi">0</span></div>
-    <ul class="list" id="listEskalasi"><li class="empty">Belum ada keputusan.</li></ul>
   </section>
 </div>
 </main>
