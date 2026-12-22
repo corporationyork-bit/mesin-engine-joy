@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>JOY — Produk Digital</title>
+<meta name="theme-color" content="#16181D"/>
+<style>
+:root{--bg:#16181D;--surface:#21252E;--border:#2C313A;--text:#E8E2D6;--dim:#8A8F98;--accent:#C2924A;--pass:#6E8B74;--fail:#A45A52;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.5;min-height:100vh}
+.h{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.h a{color:var(--accent);text-decoration:none;font-size:13px}
+.h h1{font-size:15px}
+.wrap{padding:18px;max-width:900px;margin:auto}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.card h3{font-size:15px;margin-bottom:6px}
+.card .type{font-size:11px;color:var(--dim);text-transform:uppercase}
+.card .price{font-size:20px;font-weight:700;color:var(--accent);margin:10px 0}
+.card .desc{font-size:12px;color:var(--dim);min-height:36px}
+.btn{display:block;width:100%;text-align:center;background:var(--accent);color:#1a1408;border:none;padding:10px;border-radius:8px;font-weight:600;cursor:pointer;text-decoration:none}
+.empty{text-align:center;color:var(--dim);padding:40px}
+</style></head>
+<body>
+<header class="h"><h1>🏢 JOY CORPORATION</h1><a href="index.html">Dashboard Founder →</a></header>
+<main class="wrap"><div class="grid" id="grid"><div class="empty">Memuat produk…</div></div></main>
+<script src="js/shop.js"></script>
+</body></html>
