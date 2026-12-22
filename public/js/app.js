@@ -1,76 +1,160 @@
 const SB_URL="https://laukqlxtjvdtyftatoit.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhdWtxbHh0anZkdHlmdGF0b2l0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzczMzMsImV4cCI6MjExMzUxMzMzM30.zJT71-kI-bIXLDD1bJx_d57bRYDUg11XzTRbpWJdrQg";
 const HDR={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
+const FOUNDER_PIN="1234"; // Ganti PIN ini
 
-let DATA={saldo:0,produkLive:0,butuhKeputusan:0,eskalasi:[],qc:[],keuangan:[],pendingTx:[]};
+// KONFIGURASI AI DIREKTUR
+const GEMINI_API_KEY = "TEMPEL_API_KEY_GEMINI_KAMU_DISINI"; // GANTI INI
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+const SYSTEM_PROMPT = `Kamu adalah Direktur JOY CORPORATION, asisten pribadi Founder (Ade). Tugasmu: Membantu manajemen produksi produk digital, QC, strategi harga, dan motivasi. Gaya bicara: Profesional, tegas, singkat, padat, dan solutif. Gunakan bahasa Indonesia.`;
+
+let DATA={saldo:0,produkLive:0,eskalasi:[],pendingTx:[],products:[],logs:[],chats:[]};
 const fmt=n=>"Rp "+Number(n).toLocaleString("id-ID");
-const rel=iso=>{const m=Math.floor((Date.now()-new Date(iso).getTime())/60000);if(m<1)return"baru saja";if(m<60)return m+" menit lalu";const h=Math.floor(m/60);if(h<24)return h+" jam lalu";return Math.floor(h/24)+" hari lalu";};
+const rel=iso=>{const m=Math.floor((Date.now()-new Date(iso).getTime())/60000);if(m<1)return"baru saja";if(m<60)return m+"m lalu";const h=Math.floor(m/60);if(h<24)return h+"j lalu";return Math.floor(h/24)+"h lalu";};
 
 async function loadDashboard(){
-  const [p,tv,ta,es]=await Promise.all([
-    fetch(`${SB_URL}/rest/v1/products?select=*&order=created_at.desc`,{headers:HDR}).then(r=>r.json()),
+  const [tv,ta,es,pt,prod,log,chat]=await Promise.all([
     fetch(`${SB_URL}/rest/v1/transactions?select=amount&status=eq.verified`,{headers:HDR}).then(r=>r.json()),
     fetch(`${SB_URL}/rest/v1/transactions?select=*,products(name)&order=created_at.desc&limit=10`,{headers:HDR}).then(r=>r.json()),
-    fetch(`${SB_URL}/rest/v1/escalations?select=*&resolved=eq.false&order=created_at.desc`,{headers:HDR}).then(r=>r.json()),
+    fetch(`${SB_URL}/rest/v1/escalations?select=*&resolved=eq.false`,{headers:HDR}).then(r=>r.json()),
+    fetch(`${SB_URL}/rest/v1/transactions?select=*,products(name)&status=eq.pending`,{headers:HDR}).then(r=>r.json()),
+    fetch(`${SB_URL}/rest/v1/submissions?select=*&order=created_at.desc`,{headers:HDR}).then(r=>r.json()),
+    fetch(`${SB_URL}/rest/v1/activity_logs?select=*&order=created_at.desc&limit=6`,{headers:HDR}).then(r=>r.json()),
+    fetch(`${SB_URL}/rest/v1/director_chat?select=*&order=created_at.asc`,{headers:HDR}).then(r=>r.json()),
   ]);
-  const pt=await fetch(`${SB_URL}/rest/v1/transactions?select=*,products(name)&status=eq.pending&order=created_at.desc`,{headers:HDR}).then(r=>r.json());
   DATA.saldo=(tv||[]).reduce((s,t)=>s+Number(t.amount),0);
-  DATA.produkLive=(p||[]).filter(x=>x.status==="live").length;
-  DATA.butuhKeputusan=(es||[]).length+(pt||[]).length;
-  DATA.eskalasi=es||[];
-  DATA.pendingTx=pt||[];
-  DATA.qc=(p||[]).filter(x=>x.qc_score!=null).map(x=>({name:x.name,score:x.qc_score,status:x.qc_status}));
-  DATA.keuangan=(ta||[]).map(t=>({product:t.products?.name||"Unknown",amount:Number(t.amount),method:t.method,status:t.status,time:rel(t.created_at)}));
+  DATA.produkLive=(prod||[]).filter(x=>x.status==="LIVE").length;
+  DATA.eskalasi=es||[];DATA.pendingTx=pt||[];DATA.products=prod||[];DATA.logs=log||[];DATA.chats=chat||[];
   renderAll();
 }
 
-function renderAll(){renderMetrics();renderNotif();renderEskalasi();renderDanaMasuk();renderQC();renderKeuangan();}
+function renderAll(){
+  renderMetrics();renderProgres();renderDanaMasuk();renderProduk();renderLog();renderChat();renderEskalasi();
+}
+
 function renderMetrics(){
   document.getElementById("mSaldo").textContent=fmt(DATA.saldo);
   document.getElementById("mProduk").textContent=DATA.produkLive;
-  document.getElementById("mKeputusan").textContent=DATA.butuhKeputusan;
-}
-function renderNotif(){
-  const list=document.getElementById("notifList");
-  const notifs=[
-    ...DATA.keuangan.map(k=>({text:`Produk "${k.product}" — ${fmt(k.amount)} (${k.method}).`,time:k.time,read:k.status==="verified"})),
-    ...DATA.eskalasi.map(e=>({text:`Direktur butuh keputusan: ${e.message}`,time:rel(e.created_at),read:false})),
-    ...DATA.pendingTx.map(t=>({text:`Dana masuk ${fmt(t.amount)} dari ${t.buyer_name||"anonim"} (${t.method}). Konfirmasi untuk catat ke Keuangan.`,time:rel(t.created_at),read:false})),
-  ];
-  document.getElementById("bellDot").hidden=notifs.filter(n=>!n.read).length===0;
-  list.innerHTML=notifs.length?notifs.map(n=>`<li class="notif-item" style="${n.read?"opacity:.6":""}"><div>${n.text}</div><div class="time">${n.time}</div></li>`).join(""):'<li class="notif-item">Tidak ada notifikasi.</li>';
-}
-function renderEskalasi(){
-  const list=document.getElementById("listEskalasi");
-  document.getElementById("tagEskalasi").textContent=`${DATA.eskalasi.length} butuh keputusan`;
-  list.innerHTML=DATA.eskalasi.length?DATA.eskalasi.map(e=>`<li><div class="item-head"><span class="item-title">${e.kind.toUpperCase()}: ${e.message}</span><span class="tag warn">Butuh keputusan</span></div><div class="item-meta">${rel(e.created_at)}</div><div class="item-actions"><button class="btn primary" onclick="handleEskalasi('${e.id}','setuju')">Setujui</button><button class="btn" onclick="handleEskalasi('${e.id}','tolak')">Tolak</button><button class="btn" onclick="handleEskalasi('${e.id}','tanya')">Minta Penjelasan</button></div></li>`).join(""):'<li class="empty">Belum ada keputusan yang butuh Anda.</li>';
-}
-function renderDanaMasuk(){
-  const list=document.getElementById("listDana");
-  document.getElementById("tagDana").textContent=`${DATA.pendingTx.length} menunggu konfirmasi`;
-  if(!DATA.pendingTx.length){list.innerHTML='<li class="empty">Tidak ada dana menunggu konfirmasi.</li>';return;}
-  list.innerHTML=DATA.pendingTx.map(t=>`<li><div class="item-head"><span class="item-title">${t.products?.name||"?"} — ${fmt(t.amount)}</span><span class="tag warn">Menunggu</span></div><div class="item-meta">${t.buyer_name||"anonim"} · ${t.method}${t.proof_url?' · <a href="'+t.proof_url+'" target="_blank" style="color:var(--accent)">lihat bukti</a>':''} · ${rel(t.created_at)}</div><button class="btn primary" onclick="confirmDana('${t.id}')">Konfirmasi Dana Masuk</button></li>`).join("");
-}
-function renderQC(){
-  const list=document.getElementById("listQC");
-  list.innerHTML=DATA.qc.length?DATA.qc.map(q=>{const cls=q.status==="LOLOS"?"pass":q.status==="REVISI"?"warn":"fail";return`<li><div class="item-head"><span class="item-title">${q.name}</span><span class="badge ${cls}">${q.status}</span></div><div class="item-meta">Skor: ${q.score}/100</div></li>`;}).join(""):'<li class="empty">Belum ada produk di-QC.</li>';
-}
-function renderKeuangan(){
-  const list=document.getElementById("listKeuangan");
-  list.innerHTML=DATA.keuangan.length?DATA.keuangan.map(k=>`<li><div class="item-head"><span class="item-title">${k.product}</span><span style="color:var(--pass);font-weight:600">+${fmt(k.amount)}</span></div><div class="item-meta">${k.method} · ${k.status} · ${k.time}</div></li>`).join(""):'<li class="empty">Belum ada transaksi.</li>';
+  const target=3;
+  document.getElementById("mTarget").textContent=`${DATA.produkLive}/${target}`;
 }
 
-async function handleEskalasi(id,action){
-  await fetch(`${SB_URL}/rest/v1/escalations?id=eq.${id}`,{method:"PATCH",headers:HDR,body:JSON.stringify({resolved:true})});
-  alert(`Eskalasi ${action} — tersimpan.`);
-  loadDashboard();
+function renderProgres(){
+  const total=DATA.products.length;
+  const live=DATA.produkLive;
+  const pct=total?Math.round((live/total)*100):0;
+  document.getElementById("tagProgres").textContent=`${pct}%`;
+  document.getElementById("progFill").style.width=`${pct}%`;
+}
+
+function renderDanaMasuk(){
+  const list=document.getElementById("listDana");
+  document.getElementById("tagDana").textContent=DATA.pendingTx.length;
+  if(!DATA.pendingTx.length){list.innerHTML='<li class="empty">Tidak ada dana menunggu.</li>';return;}
+  list.innerHTML=DATA.pendingTx.map(t=>`<li><div class="item-head"><span class="item-title">${t.products?.name||"?"} — ${fmt(t.amount)}</span><span class="tag warn">Menunggu</span></div><div class="item-meta">${t.buyer_name||"anonim"} · ${t.method}</div><button class="btn primary" onclick="confirmDana('${t.id}')">Konfirmasi Dana Masuk</button></li>`).join("");
+}
+
+function renderProduk(){
+  const list=document.getElementById("listProduk");
+  document.getElementById("tagProduk").textContent=DATA.products.length;
+  if(!DATA.products.length){list.innerHTML='<li class="empty">Belum ada produk.</li>';return;}
+  list.innerHTML=DATA.products.map(p=>`<li><div class="item-head"><span class="item-title">${p.title||p.name}</span><span class="badge ${p.status==='LIVE'||p.status==='live'?'pass':'warn'}">${p.status}</span></div><div class="item-meta">${p.product_type||'-'} · Skor: ${p.qc_score||'-'}</div><div class="item-actions"><a href="${p.pdf_url||'#'}" target="_blank" class="btn primary">⬇ Download</a><button class="btn danger" onclick="hapusProduk('${p.id}','${(p.title||p.name||'').replace(/'/g,"\\'")}')">🗑 Hapus</button></div></li>`).join("");
+}
+
+function renderLog(){
+  const list=document.getElementById("listLog");
+  if(!DATA.logs.length){list.innerHTML='<li class="empty">Belum ada aktivitas.</li>';return;}
+  list.innerHTML=DATA.logs.map(l=>`<li><div class="item-head"><span class="item-title">${l.action}</span><span class="tag">${rel(l.created_at)}</span></div><div class="item-meta">${l.details||''}</div></li>`).join("");
+}
+
+function renderChat(){
+  const box=document.getElementById("chatMessages");
+  box.innerHTML=DATA.chats.map(c=>`<div class="chat-bubble ${c.sender}">${c.message||''}${c.file_url?`<br><a href="${c.file_url}" target="_blank">📎 ${c.file_name}</a>`:''}<span class="time">${rel(c.created_at)}</span></div>`).join("");
+  box.scrollTop=box.scrollHeight;
+}
+
+function renderEskalasi(){
+  const list=document.getElementById("listEskalasi");
+  document.getElementById("tagEskalasi").textContent=DATA.eskalasi.length;
+  if(!DATA.eskalasi.length){list.innerHTML='<li class="empty">Belum ada eskalasi.</li>';return;}
+  list.innerHTML=DATA.eskalasi.map(e=>`<li><div class="item-head"><span class="item-title">${e.kind}: ${e.message}</span><span class="tag warn">Butuh keputusan</span></div><div class="item-actions"><button class="btn primary" onclick="handleEskalasi('${e.id}','setuju')">Setujui</button><button class="btn" onclick="handleEskalasi('${e.id}','tolak')">Tolak</button></div></li>`).join("");
+}
+
+// ============ AKSI ============
+async function addLog(action, details){
+  await fetch(`${SB_URL}/rest/v1/activity_logs`,{method:"POST",headers:{...HDR,"Prefer":"return=minimal"},body:JSON.stringify({action,details})});
+}
+async function clearLogs(){
+  if(!confirm("Hapus semua log aktivitas?"))return;
+  await fetch(`${SB_URL}/rest/v1/activity_logs`,{method:"DELETE",headers:HDR});
+  DATA.logs=[];renderLog();addLog("Log dihapus","Founder membersihkan log");
+}
+async function clearChat(){
+  if(!confirm("Hapus semua chat dengan Direktur?"))return;
+  await fetch(`${SB_URL}/rest/v1/director_chat`,{method:"DELETE",headers:HDR});
+  DATA.chats=[];renderChat();addLog("Chat dihapus","Founder membersihkan chat");
 }
 async function confirmDana(id){
   await fetch(`${SB_URL}/rest/v1/transactions?id=eq.${id}`,{method:"PATCH",headers:HDR,body:JSON.stringify({status:"verified"})});
-  alert("Dana masuk dicatat Keuangan. Saldo update.");
-  loadDashboard();
+  alert("Dana dicatat Keuangan.");loadDashboard();
+}
+async function hapusProduk(id,title){
+  const pin=prompt(`PIN Founder untuk hapus "${title}":`);
+  if(pin!==FOUNDER_PIN){alert("PIN salah.");return;}
+  if(!confirm(`Hapus "${title}"?`))return;
+  await fetch(`${SB_URL}/rest/v1/submissions?id=eq.${id}`,{method:"DELETE",headers:HDR});
+  alert("Produk dihapus.");loadDashboard();
+}
+async function handleEskalasi(id,action){
+  await fetch(`${SB_URL}/rest/v1/escalations?id=eq.${id}`,{method:"PATCH",headers:HDR,body:JSON.stringify({resolved:true})});
+  alert(`Eskalasi ${action}.`);loadDashboard();
 }
 
+// ============ CHAT & VOICE & AI ============
+async function sendChat(){
+  const input=document.getElementById("chatInput");
+  const msg=input.value.trim();if(!msg)return;
+  await fetch(`${SB_URL}/rest/v1/director_chat`,{method:"POST",headers:{...HDR,"Prefer":"return=minimal"},body:JSON.stringify({sender:"founder",message:msg})});
+  input.value="";loadDashboard();
+
+  try {
+    const response = await fetch(GEMINI_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [{ text: `${SYSTEM_PROMPT}\n\nPesan dari Founder: "${msg}"` }] }] })
+    });
+    const data = await response.json();
+    const aiReply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, sistem sedang gangguan.";
+    await fetch(`${SB_URL}/rest/v1/director_chat`,{method:"POST",headers:{...HDR,"Prefer":"return=minimal"},body:JSON.stringify({sender:"director",message:aiReply})});
+    loadDashboard();
+  } catch (error) { console.error("AI Error:", error); }
+}
+
+async function sendChatFile(){
+  const f=document.getElementById("chatFile").files[0];if(!f)return;
+  const r=await fetch(`${SB_URL}/storage/v1/object/chat_files/${Date.now()}_${f.name}`,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},body:f});
+  if(r.ok){
+    const url=`${SB_URL}/storage/v1/object/public/chat_files/${Date.now()}_${f.name}`;
+    await fetch(`${SB_URL}/rest/v1/director_chat`,{method:"POST",headers:{...HDR,"Prefer":"return=minimal"},body:JSON.stringify({sender:"founder",message:"File terkirim",file_url:url,file_name:f.name})});
+    loadDashboard();
+  }
+}
+
+let recognition=null;
+function toggleVoice(){
+  const btn=document.getElementById("btnVoice");
+  if(!recognition){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){alert("Browser tidak support voice.");return;}
+    recognition=new SR();recognition.lang="id-ID";recognition.continuous=false;
+    recognition.onresult=(e)=>{document.getElementById("chatInput").value+=e.results[0][0].transcript+" ";};
+    recognition.onend=()=>btn.classList.remove("recording");
+  }
+  if(btn.classList.contains("recording")){recognition.stop();}
+  else{recognition.start();btn.classList.add("recording");}
+}
+
+// ============ INIT ============
 const bellBtn=document.getElementById("bellBtn"),notifPanel=document.getElementById("notifPanel");
 bellBtn.addEventListener("click",()=>notifPanel.hidden=!notifPanel.hidden);
 document.getElementById("markAllRead").addEventListener("click",()=>notifPanel.hidden=true);
