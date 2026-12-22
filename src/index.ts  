@@ -1,101 +1,28 @@
-import { Hono } from 'hono';
-import { getSupabase, type Env } from './db/supabase';
+import { createClient } from "@supabase/supabase-js";
 
-const app = new Hono<{ Bindings: Env }>();
-
-app.get('/', (c) => c.redirect('/index.html'));
-
-app.get('/api/health', (c) =>
-  c.json({ ok: true, service: 'JOY CORPORATION', stage: 'supabase-connected' })
-);
-
-app.get('/api/dashboard', async (c) => {
-  const supabase = getSupabase(c.env);
-
-  const { data: products, error: e1 } = await supabase
-    .from('products')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  const { data: txVerified, error: e2 } = await supabase
-    .from('transactions')
-    .select('amount')
-    .eq('status', 'verified')
-    .order('created_at', { ascending: false });
-
-  const { data: txAll, error: e3 } = await supabase
-    .from('transactions')
-    .select('*, products(name)')
-    .order('created_at', { ascending: false })
-    .limit(10);
-
-  const { data: escalations, error: e4 } = await supabase
-    .from('escalations')
-    .select('*')
-    .eq('resolved', false)
-    .order('created_at', { ascending: false });
-
-  const { data: qcLogs, error: e5 } = await supabase
-    .from('qc_logs')
-    .select('*, products(name)')
-    .order('created_at', { ascending: false })
-    .limit(10);
-
-  if (e1 || e2 || e3 || e4 || e5) {
-    return c.json({ error: 'DB read failed' }, 500);
-  }
-
-  const saldo = (txVerified || []).reduce((sum, t) => sum + Number(t.amount), 0);
-  const produkLive = (products || []).filter(p => p.status === 'live').length;
-  const butuhKeputusan = (escalations || []).length;
-
-  const qcTerkini = (products || [])
-    .filter(p => p.qc_score != null)
-    .map(p => ({ name: p.name, score: p.qc_score, status: p.qc_status }));
-
-  const keuangan = (txAll || []).map(t => ({
-    product: t.products?.name || 'Unknown',
-    amount: Number(t.amount),
-    method: t.method,
-    status: t.status,
-    time: relativeTime(t.created_at),
-  }));
-
-  return c.json({
-    saldo,
-    produkLive,
-    butuhKeputusan,
-    eskalasi: escalations || [],
-    qc: qcTerkini,
-    keuangan,
-    products: products || [],
-  });
-});
-
-app.post('/api/escalations/:id/resolve', async (c) => {
-  const { id } = c.req.param();
-  const { action } = await c.req.json<{ action: 'setuju' | 'tolak' | 'tanya' }>();
-
-  const supabase = getSupabase(c.env);
-
-  const { error } = await supabase
-    .from('escalations')
-    .update({ resolved: true })
-    .eq('id', id);
-
-  if (error) return c.json({ error: error.message }, 500);
-  return c.json({ ok: true, action });
-});
-
-function relativeTime(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const menit = Math.floor(diff / 60000);
-  if (menit < 1) return 'baru saja';
-  if (menit < 60) return `${menit} menit lalu`;
-  const jam = Math.floor(menit / 60);
-  if (jam < 24) return `${jam} jam lalu`;
-  const hari = Math.floor(jam / 24);
-  return `${hari} hari lalu`;
+export interface Env {
+  ASSETS: Fetcher;
+  SUPABASE_URL: string;
+  SUPABASE_ANON_KEY: string;
 }
 
-export default app;
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/api/health") {
+      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY);
+      return Response.json({
+        ok: true,
+        service: "joy-corporation",
+        supabaseConfigured: Boolean(supabase && env.SUPABASE_URL),
+      });
+    }
+
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+
+    return new Response("OK", { status: 200 });
+  },
+};
