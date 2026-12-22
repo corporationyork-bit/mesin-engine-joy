@@ -1,3 +1,6 @@
-# Video Engine — GitHub Pages Ready
+# 🏢 JOY CORPORATION — Kantor Digital Produk Digital
 
-Paket ini sudah disesuaikan untuk **GitHub Pages** (`./manifest.json`, `./icon.svg`, `./sw.js`) dan kompatibel dengan berbagai browser HP.
+> Founder memantau & memutuskan. Direktur (otomatis) + divisi yang bekerja 24/7.
+> Tema: **dark matte** — tanpa neon, tanpa glow.
+
+## Hierarki
