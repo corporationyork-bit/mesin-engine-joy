@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>JOY CORPORATION — Kantor Digital</title>
+  <title>JOY CORPORATION — Dashboard Founder</title>
   <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -11,23 +11,86 @@
   <link rel="stylesheet" href="/styles/theme.css" />
 </head>
 <body>
-  <header class="card" style="display:flex;justify-content:space-between;align-items:center">
-    <strong>JOY CORPORATION</strong>
-    <span id="bell" class="badge warn" title="Notifikasi">🔔 0</span>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand">
+      <img src="/icons/icon-192.png" alt="JOY" class="brand-icon" />
+      <div>
+        <h1>JOY CORPORATION</h1>
+        <p class="sub">Kantor Digital Produk Digital</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="bell-btn" id="bellBtn" aria-label="Notifikasi">
+        <span class="bell-icon">🔔</span>
+        <span class="badge-dot" id="bellDot" hidden></span>
+      </button>
+      <div class="avatar" title="Ade Kurnia Sandy — Founder">A</div>
+    </div>
   </header>
 
-  <main style="padding:18px;display:grid;gap:14px;max-width:960px;margin:auto">
-    <section class="card"><h3>Ringkasan</h3>
-      <p style="color:var(--text-dim)">Saldo · Produk Live · Menunggu Keputusan Anda</p>
+  <!-- PANEL NOTIFIKASI (muncul saat lonceng diklik) -->
+  <div class="notif-panel" id="notifPanel" hidden>
+    <div class="notif-header">
+      <h3>Notifikasi</h3>
+      <button class="text-btn" id="markAllRead">Tandai sudah dibaca</button>
+    </div>
+    <ul class="notif-list" id="notifList"></ul>
+  </div>
+
+  <!-- KONTEN -->
+  <main class="main">
+    <!-- KARTU RINGKASAN -->
+    <section class="metrics">
+      <div class="card metric">
+        <div class="metric-label">Saldo Bulan Ini</div>
+        <div class="metric-value" id="mSaldo">Rp 0</div>
+      </div>
+      <div class="card metric">
+        <div class="metric-label">Produk Live</div>
+        <div class="metric-value" id="mProduk">0</div>
+      </div>
+      <div class="card metric">
+        <div class="metric-label">Menunggu Keputusan</div>
+        <div class="metric-value accent" id="mKeputusan">0</div>
+      </div>
     </section>
-    <section class="card"><h3>Meja Direktur (Eskalasi)</h3>
-      <p style="color:var(--text-dim)">Belum ada keputusan yang butuh Anda.</p>
+
+    <!-- MEJA DIREKTUR (Eskalasi) -->
+    <section class="card section">
+      <div class="section-head">
+        <h2>🎩 Meja Direktur</h2>
+        <span class="tag warn" id="tagEskalasi">0 butuh keputusan</span>
+      </div>
+      <ul class="list" id="listEskalasi">
+        <li class="empty">Belum ada keputusan yang butuh Anda.</li>
+      </ul>
     </section>
-    <section class="card"><h3>QC Terkini</h3>
-      <span class="badge pass">LOLOS</span>
-      <span class="badge warn">REVISI</span>
-      <span class="badge fail">DITOLAK</span>
+
+    <!-- QC TERKINI -->
+    <section class="card section">
+      <div class="section-head">
+        <h2>🔍 QC Terkini</h2>
+        <span class="tag">Lolos otomatis ≥ 85/100</span>
+      </div>
+      <ul class="list" id="listQC"></ul>
+    </section>
+
+    <!-- LOG KEUANGAN -->
+    <section class="card section">
+      <div class="section-head">
+        <h2>💰 Log Pemasukan</h2>
+        <span class="tag">Otomatis dicatat</span>
+      </div>
+      <ul class="list" id="listKeuangan"></ul>
     </section>
   </main>
+
+  <footer class="footer">
+    <span>© JOY CORPORATION</span>
+    <span class="dim">Founder: Ade Kurnia Sandy</span>
+  </footer>
+
+  <script src="/js/app.js"></script>
 </body>
 </html>
