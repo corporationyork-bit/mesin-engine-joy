@@ -4,17 +4,17 @@
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>JOY CORPORATION — Dashboard Founder</title>
 <meta name="theme-color" content="#16181D"/>
-<link rel="icon" href="public/icons/favicon-32.png"/>
 <style>
 :root{--bg:#16181D;--surface:#21252E;--surface2:#2A2F3A;--border:#2C313A;--text:#E8E2D6;--text-dim:#8A8F98;--accent:#C2924A;--pass:#6E8B74;--warn:#C2924A;--fail:#A45A52;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.5;min-height:100vh}
 .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.brand{display:flex;gap:12px;align-items:center}
-.brand-icon{width:40px;height:40px;border-radius:10px;object-fit:cover}
 .brand h1{font-size:16px;font-weight:700}
 .brand .sub{font-size:11px;color:var(--text-dim)}
 .header-right{display:flex;gap:12px;align-items:center}
+.status-badge{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pass);background:rgba(110,139,116,0.1);padding:4px 10px;border-radius:999px}
+.blink{width:8px;height:8px;background:var(--pass);border-radius:50%;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
 .bell-btn{background:var(--surface2);border:1px solid var(--border);border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;color:var(--text);font-size:18px}
 .badge-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;background:var(--accent);border-radius:50%}
 .avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#1a1408;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
@@ -26,8 +26,9 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 .notif-item{padding:10px;border-bottom:1px solid var(--border);font-size:13px}
 .notif-item:last-child{border-bottom:none}
 .notif-item .time{font-size:11px;color:var(--text-dim);margin-top:4px}
-.main{padding:18px;max-width:1100px;margin:0 auto;display:grid;gap:14px}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.main{padding:18px;max-width:1200px;margin:0 auto;display:grid;gap:14px;grid-template-columns:2fr 1fr}
+@media(max-width:900px){.main{grid-template-columns:1fr}}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;grid-column:1/-1}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px}
 .metric-label{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px}
 .metric-value{font-size:24px;font-weight:700;margin-top:6px}
@@ -47,21 +48,35 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 .badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
 .badge.pass{background:var(--pass);color:#0e1210}
 .badge.warn{background:var(--warn);color:#1a1408}
-.badge.fail{background:var(--fail);color:#1a0d0c}
 .btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer}
 .btn.primary{background:var(--accent);color:#1a1408;border-color:var(--accent)}
+.btn.danger{background:var(--fail);color:#fff;border-color:var(--fail)}
+.rules-box{background:#1a1d24;padding:12px;border-radius:8px;font-size:13px;color:var(--text-dim);line-height:1.6}
+.rules-box strong{color:var(--text)}
+.progress-bar{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:var(--accent);transition:width 0.3s}
+.chat-container{display:flex;flex-direction:column;height:400px}
+.chat-messages{flex:1;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column;gap:10px}
+.chat-bubble{max-width:80%;padding:10px 14px;border-radius:12px;font-size:13px;position:relative}
+.chat-bubble.founder{align-self:flex-end;background:var(--accent);color:#1a1408;border-bottom-right-radius:4px}
+.chat-bubble.director{align-self:flex-start;background:var(--surface2);color:var(--text);border-bottom-left-radius:4px}
+.chat-bubble .time{font-size:10px;opacity:0.7;margin-top:4px;display:block}
+.chat-bubble a{color:inherit;text-decoration:underline}
+.chat-input-area{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.chat-input{flex:1;background:#1a1d24;border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;font-size:13px}
+.chat-input:focus{outline:none;border-color:var(--accent)}
+.icon-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}
+.icon-btn:hover{background:var(--border)}
+.icon-btn.recording{background:var(--fail);border-color:var(--fail);animation:blink 1s infinite}
 .footer{padding:18px;text-align:center;font-size:12px;color:var(--text-dim);display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-@media(max-width:600px){.brand h1{font-size:14px}.brand .sub{display:none}.metric-value{font-size:20px}}
 </style>
 </head>
 <body>
 <header class="header">
-<div class="brand">
-<img src="public/icons/icon-192.png" alt="JOY" class="brand-icon" onerror="this.style.display='none'"/>
-<div><h1>JOY CORPORATION</h1><p class="sub">Kantor Digital Produk Digital</p></div>
-</div>
+<div class="brand"><div><h1>JOY CORPORATION</h1><p class="sub">Kantor Digital Produk Digital</p></div></div>
 <div class="header-right">
-<button class="bell-btn" id="bellBtn" aria-label="Notifikasi"><span>🔔</span><span class="badge-dot" id="bellDot" hidden></span></button>
+<div class="status-badge"><div class="blink"></div> 24/7 AKTIF</div>
+<button class="bell-btn" id="bellBtn"><span>🔔</span><span class="badge-dot" id="bellDot" hidden></span></button>
 <div class="avatar" title="Ade Kurnia Sandy — Founder">A</div>
 </div>
 </header>
@@ -72,31 +87,68 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 </div>
 
 <main class="main">
-<section class="metrics">
-<div class="card metric"><div class="metric-label">Saldo Bulan Ini</div><div class="metric-value" id="mSaldo">Rp 0</div></div>
-<div class="card metric"><div class="metric-label">Produk Live</div><div class="metric-value" id="mProduk">0</div></div>
-<div class="card metric"><div class="metric-label">Menunggu Keputusan</div><div class="metric-value accent" id="mKeputusan">0</div></div>
-</section>
+<!-- KOLOM KIRI -->
+<div style="display:grid;gap:14px">
+  <section class="metrics">
+    <div class="card metric"><div class="metric-label">Saldo Bulan Ini</div><div class="metric-value" id="mSaldo">Rp 0</div></div>
+    <div class="card metric"><div class="metric-label">Produk Live</div><div class="metric-value" id="mProduk">0</div></div>
+    <div class="card metric"><div class="metric-label">Target Harian</div><div class="metric-value accent" id="mTarget">0/3</div></div>
+  </section>
 
-<section class="card section">
-<div class="section-head"><h2>💵 Dana Masuk (menunggu konfirmasi)</h2><span class="tag warn" id="tagDana">0 menunggu</span></div>
-<ul class="list" id="listDana"><li class="empty">Tidak ada dana menunggu konfirmasi.</li></ul>
-</section>
+  <section class="card">
+    <div class="section-head"><h2>📊 Progres Produksi</h2><span class="tag" id="tagProgres">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+    <div class="item-meta" style="margin-top:8px">Target: 3-5 produk berbeda per hari. Status QC & Rilis.</div>
+  </section>
 
-<section class="card section">
-<div class="section-head"><h2>🎩 Meja Direktur</h2><span class="tag warn" id="tagEskalasi">0 butuh keputusan</span></div>
-<ul class="list" id="listEskalasi"><li class="empty">Belum ada keputusan yang butuh Anda.</li></ul>
-</section>
+  <section class="card">
+    <div class="section-head"><h2>📜 Peraturan Kantor</h2></div>
+    <div class="rules-box">
+      <strong>1. QC Ketat:</strong> Lolos otomatis jika skor ≥ 85/100 DAN teruji.<br>
+      <strong>2. Revisi:</strong> Maksimal 3×, lalu DITOLAK permanen.<br>
+      <strong>3. Harga:</strong> Ditetapkan Divisi Keuangan (Riset pasar - 1~3%). Founder veto uang.<br>
+      <strong>4. Produk:</strong> Campuran (SOP, Template, Database, Kalkulator, Studi Kasus, Cheat Sheet).<br>
+      <strong>5. Notifikasi:</strong> Hanya lewat dashboard (lonceng, titik amber, tanpa glow).
+    </div>
+  </section>
 
-<section class="card section">
-<div class="section-head"><h2>🔍 QC Terkini</h2><span class="tag">Lolos otomatis ≥ 85/100</span></div>
-<ul class="list" id="listQC"></ul>
-</section>
+  <section class="card">
+    <div class="section-head"><h2>💵 Dana Masuk (Menunggu Konfirmasi)</h2><span class="tag warn" id="tagDana">0</span></div>
+    <ul class="list" id="listDana"><li class="empty">Tidak ada dana menunggu.</li></ul>
+  </section>
 
-<section class="card section">
-<div class="section-head"><h2>💰 Log Pemasukan</h2><span class="tag">Otomatis dicatat</span></div>
-<ul class="list" id="listKeuangan"></ul>
-</section>
+  <section class="card">
+    <div class="section-head"><h2>📦 Manajemen Produk</h2><span class="tag" id="tagProduk">0</span></div>
+    <ul class="list" id="listProduk"><li class="empty">Memuat...</li></ul>
+  </section>
+</div>
+
+<!-- KOLOM KANAN -->
+<div style="display:grid;gap:14px">
+  <section class="card">
+    <div class="section-head"><h2>🤖 Chat Direktur</h2><button class="text-btn" onclick="clearChat()">Hapus Chat</button></div>
+    <div class="chat-container">
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-area">
+        <input type="file" id="chatFile" hidden onchange="sendChatFile()">
+        <button class="icon-btn" onclick="document.getElementById('chatFile').click()">📎</button>
+        <button class="icon-btn" id="btnVoice" onclick="toggleVoice()">🎤</button>
+        <input type="text" class="chat-input" id="chatInput" placeholder="Tanya Direktur..." onkeypress="if(event.key==='Enter')sendChat()">
+        <button class="icon-btn" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>📝 Log Aktivitas</h2><button class="text-btn" onclick="clearLogs()">Hapus Log</button></div>
+    <ul class="list" id="listLog"><li class="empty">Memuat...</li></ul>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>🎩 Meja Direktur (Eskalasi)</h2><span class="tag warn" id="tagEskalasi">0</span></div>
+    <ul class="list" id="listEskalasi"><li class="empty">Belum ada keputusan.</li></ul>
+  </section>
+</div>
 </main>
 
 <footer class="footer"><span>© JOY CORPORATION</span><span class="dim">Founder: Ade Kurnia Sandy</span></footer>
