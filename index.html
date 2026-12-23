@@ -98,20 +98,8 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
     <label>Password</label><input id="loginPass" type="password" placeholder="••••••••"/>
     <button class="btn primary full" onclick="doLogin()">Masuk</button>
     <div id="loginErr" style="color:var(--fail);font-size:12px;margin-top:10px;min-height:16px"></div>
-    <button class="text-btn full" onclick="showForgotPin()" style="margin-top:14px">Lupa PIN?</button>
     <p style="font-size:11px;color:var(--text-dim);margin-top:20px">Hanya anggota tim yang terdaftar yang bisa masuk.</p>
   </div>
-</div>
-
-<div class="modal-overlay" id="forgotPinModal">
-<div class="modal">
-  <h2>🔑 Reset PIN Founder</h2>
-  <p style="font-size:13px;color:var(--text-dim);margin-bottom:14px">Masukkan email Founder untuk verifikasi. PIN akan direset ke default.</p>
-  <label>Email Founder</label><input id="forgotEmail" type="email" placeholder="joy@founder.id"/>
-  <button class="btn primary full" onclick="resetPin()">Reset PIN</button>
-  <button class="btn full" onclick="closeForgotPin()">Batal</button>
-  <div id="forgotPinMsg" style="margin-top:10px;font-size:12px;min-height:16px"></div>
-</div>
 </div>
 
 <div id="dashboardContent" style="display:none">
@@ -187,7 +175,7 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
   </div>
   <div id="tabBuatAkun" class="tab-content">
     <h3 style="font-size:14px;margin-bottom:10px">Buat Akun Baru</h3>
-    <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Akun langsung aktif. Butuh PIN Founder.</p>
+    <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Akun langsung aktif. Hanya Founder yang bisa membuat.</p>
     <label>Email</label><input id="newAccEmail" type="email" placeholder="nama@joy.id"/>
     <label>Password (min 6 karakter)</label><input id="newAccPass" type="password" placeholder="••••••••"/>
     <label>Role</label><select id="newAccRole"><option value="viewer">Viewer — Hanya lihat</option><option value="team">Team — Bantu operasional</option><option value="founder">Founder — Akses penuh</option></select>
@@ -209,11 +197,8 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
     <button class="btn primary full" onclick="saveRules()">Simpan Peraturan</button>
   </div>
   <div id="tabDanger" class="tab-content">
-    <label>Ganti PIN Founder</label><input id="setNewPin" type="password" placeholder="PIN Baru (angka)"/>
-    <button class="btn primary full" onclick="changePin()">Update PIN</button>
-    <hr style="border-color:var(--border);margin:16px 0">
     <h3 style="font-size:14px;color:var(--fail)">Reset Total</h3>
-    <p style="font-size:12px;color:var(--text-dim);margin:8px 0">Hapus semua data produk, transaksi, log, chat.</p>
+    <p style="font-size:12px;color:var(--text-dim);margin:8px 0">Hapus semua data produk, transaksi, log, chat. Tidak bisa dibatalkan.</p>
     <button class="btn danger full" onclick="resetData()">🗑 RESET SEMUA DATA</button>
   </div>
 </div>
