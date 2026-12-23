@@ -1,29 +1,33 @@
 const SB_URL="https://laukqlxtjvdtyftatoit.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhdWtxbHh0anZkdHlmdGF0b2l0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzczMzMsImV4cCI6MjExMzUxMzMzM30.zJT71-kI-bIXLDD1bJx_d57bRYDUg11XzTRbpWJdrQg";
-// ====== WAJIB: SERVICE ROLE KEY (hanya untuk aksi tulis, tetap di file privat) ======
-const SERVICE_ROLE="ISI_SERVICE_ROLE_KEY_DISINI";
-// ====== URL Edge Function (tidak ada API key di sini) ======
 const FN_CHAT="https://laukqlxtjvdtyftatoit.functions.supabase.co/director-chat";
-const HDR={apikey:SB_KEY,Authorization:"Bearer "+SERVICE_ROLE,"Content-Type":"application/json"};
-const AUTH_HDR={apikey:SB_KEY,"Content-Type":"application/json"};
 
 let DATA={saldo:0,produkLive:0,eskalasi:[],pendingTx:[],products:[],logs:[],chats:[],team:[],settings:{},divisions:[]};
-let CURRENT_USER=null,USER_ROLE=null,POLL=null;
+let CURRENT_USER=null,USER_ROLE=null,TOKEN=null,POLL=null;
 const fmt=n=>"Rp "+Number(n).toLocaleString("id-ID");
 const rel=iso=>{const m=Math.floor((Date.now()-new Date(iso).getTime())/60000);if(m<1)return"baru saja";if(m<60)return m+"m lalu";const h=Math.floor(m/60);if(h<24)return h+"j lalu";return Math.floor(h/24)+"h lalu";};
 
 function toast(msg,type=""){const t=document.getElementById("toast");t.textContent=msg;t.className="toast show "+type;setTimeout(()=>t.className="toast",3500);}
-async function safeFetch(url,opts){
-  if(SERVICE_ROLE==="ISI_SERVICE_ROLE_KEY_DISINI"){throw new Error("Service role key belum diisi di app.js");}
-  const r=await fetch(url,opts);
+function getToken(){return localStorage.getItem("joy_token");}
+function authHeaders(){return {apikey:SB_KEY,Authorization:"Bearer "+getToken(),"Content-Type":"application/json"};}
+const AUTH_HDR={apikey:SB_KEY,"Content-Type":"application/json"};
+
+async function safeFetch(url,opts={}){
+  const t=getToken();
+  if(!t)throw new Error("Belum login");
+  const headers={...authHeaders(),...(opts.headers||{})};
+  const r=await fetch(url,{...opts,headers});
   if(!r.ok){let b="";try{b=await r.text();}catch(e){}throw new Error(r.status+" "+(b||"").slice(0,140));}
   return r;
 }
+
 async function checkAuth(){
-  const u=localStorage.getItem("joy_user");if(!u){showLogin();return;}
-  try{CURRENT_USER=JSON.parse(u);}catch(e){showLogin();return;}
+  const u=localStorage.getItem("joy_user");
+  if(!u){showLogin();return;}
+  try{CURRENT_USER=JSON.parse(u);TOKEN=getToken();}catch(e){showLogin();return;}
+  if(!TOKEN){showLogin();return;}
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/team?select=*&id=eq.${CURRENT_USER.id}`,{headers:HDR});
+    const r=await fetch(`${SB_URL}/rest/v1/team?select=*&id=eq.${CURRENT_USER.id}`,{headers:authHeaders()});
     if(!r.ok){showLogin();document.getElementById("loginErr").textContent="Gagal cek tim: "+r.status;return;}
     const d=await r.json();
     if(!d.length){alert("Akun tidak terdaftar di tim.");doLogout();return;}
@@ -42,26 +46,27 @@ async function doLogin(){
     const r=await fetch(`${SB_URL}/auth/v1/token?grant_type=password`,{method:"POST",headers:AUTH_HDR,body:JSON.stringify({email:e,password:p})});
     const d=await r.json();
     if(!r.ok){err.textContent="Login gagal: "+(d.error_description||"cek email/password");return;}
-    localStorage.setItem("joy_token",d.access_token);localStorage.setItem("joy_user",JSON.stringify(d.user));CURRENT_USER=d.user;checkAuth();
+    localStorage.setItem("joy_token",d.access_token);localStorage.setItem("joy_user",JSON.stringify(d.user));CURRENT_USER=d.user;TOKEN=d.access_token;checkAuth();
   }catch(x){err.textContent="Koneksi gagal. Cek internet.";}
 }
-function doLogout(){localStorage.removeItem("joy_token");localStorage.removeItem("joy_user");location.reload();}
-function startPoll(){if(POLL)clearInterval(POLL);POLL=setInterval(()=>{if(USER_ROLE)loadAllData();},15000);}
+function doLogout(){localStorage.removeItem("joy_token");localStorage.removeItem("joy_user");TOKEN=null;location.reload();}
+function startPoll(){if(POLL)clearInterval(POLL);POLL=setInterval(()=>{if(USER_ROLE&&getToken())loadAllData();},15000);}
 
 async function loadAllData(){
+  if(!getToken()){showLogin();return;}
   try{
     const [p,tv,ta,es,pt,prod,log,chat,setRes,teamRes,divRes]=await Promise.all([
-      fetch(`${SB_URL}/rest/v1/products?select=*`,{headers:HDR}).then(r=>r.json()).catch(()=>[]),
-      fetch(`${SB_URL}/rest/v1/transactions?select=amount&status=eq.verified`,{headers:HDR}).then(r=>r.json()).catch(()=>[]),
-      fetch(`${SB_URL}/rest/v1/transactions?select=*,products(name)&order=created_at.desc&limit=10`,{headers:HDR}).then(r=>r.json()).catch(()=>[]),
-      fetch(`${SB_URL}/rest/v1/escalations?select=*&resolved=eq.false`,{headers:HDR}).then(r=>r.json()).catch(()=>[]),
-      fetch(`${SB_URL}/rest/v1/transactions?select=*,products(name)&status=eq.pending`,{headers:HDR}).then(r=>r.json()).catch(()=>[]),
-      fetch(`${SB_URL}/rest/v1/submissions?select=*&order=created_at.desc`,{headers:HDR}).then(r=>r.json()).catch(()=>[]),
-      fetch(`${SB_URL}/rest/v1/activity_logs?select=*&order=created_at.desc&limit=6`,{headers:HDR}).then(r=>r.json()).catch(()=>[]),
-      fetch(`${SB_URL}/rest/v1/director_chat?select=*&order=created_at.asc`,{headers:HDR}).then(r=>r.json()).catch(()=>[]),
-      fetch(`${SB_URL}/rest/v1/settings?select=*`,{headers:HDR}).then(r=>r.json()).catch(()=>[]),
-      fetch(`${SB_URL}/rest/v1/team?select=*`,{headers:HDR}).then(r=>r.json()).catch(()=>[]),
-      fetch(`${SB_URL}/rest/v1/divisions?select=*,agencies(*)`,{headers:HDR}).then(r=>r.json()).catch(()=>[]),
+      fetch(`${SB_URL}/rest/v1/products?select=*`,{headers:authHeaders()}).then(r=>r.json()).catch(()=>[]),
+      fetch(`${SB_URL}/rest/v1/transactions?select=amount&status=eq.verified`,{headers:authHeaders()}).then(r=>r.json()).catch(()=>[]),
+      fetch(`${SB_URL}/rest/v1/transactions?select=*,products(name)&order=created_at.desc&limit=10`,{headers:authHeaders()}).then(r=>r.json()).catch(()=>[]),
+      fetch(`${SB_URL}/rest/v1/escalations?select=*&resolved=eq.false`,{headers:authHeaders()}).then(r=>r.json()).catch(()=>[]),
+      fetch(`${SB_URL}/rest/v1/transactions?select=*,products(name)&status=eq.pending`,{headers:authHeaders()}).then(r=>r.json()).catch(()=>[]),
+      fetch(`${SB_URL}/rest/v1/submissions?select=*&order=created_at.desc`,{headers:authHeaders()}).then(r=>r.json()).catch(()=>[]),
+      fetch(`${SB_URL}/rest/v1/activity_logs?select=*&order=created_at.desc&limit=6`,{headers:authHeaders()}).then(r=>r.json()).catch(()=>[]),
+      fetch(`${SB_URL}/rest/v1/director_chat?select=*&order=created_at.asc`,{headers:authHeaders()}).then(r=>r.json()).catch(()=>[]),
+      fetch(`${SB_URL}/rest/v1/settings?select=*`,{headers:authHeaders()}).then(r=>r.json()).catch(()=>[]),
+      fetch(`${SB_URL}/rest/v1/team?select=*`,{headers:authHeaders()}).then(r=>r.json()).catch(()=>[]),
+      fetch(`${SB_URL}/rest/v1/divisions?select=*,agencies(*)`,{headers:authHeaders()}).then(r=>r.json()).catch(()=>[]),
     ]);
     DATA.saldo=(tv||[]).reduce((s,t)=>s+Number(t.amount),0);
     DATA.produkLive=(p||[]).filter(x=>x.status==="live").length;
@@ -85,38 +90,37 @@ function renderTeam(){document.getElementById("teamList").innerHTML=DATA.team.ma
 function renderDivisi(){document.getElementById("divisiList").innerHTML=DATA.divisions.length?DATA.divisions.map(d=>`<div class="card" style="margin-bottom:14px"><div class="section-head"><h3>${d.name}</h3><span class="tag">${d.agencies?.length||0} agency</span></div><div class="item-meta">${d.description||''}</div>${d.agencies?.map(a=>`<div class="team-item" style="margin-top:8px"><div><strong>${a.name}</strong><br><span style="font-size:11px;color:var(--text-dim)">${a.type} · ${a.status}</span></div></div>`).join('')||''}</div>`).join(""):'<div class="empty">Belum ada divisi.</div>';}
 function renderAccountList(){const el=document.getElementById("accountList");if(!el)return;el.innerHTML=DATA.team.map(t=>`<div class="team-item"><div><strong>${t.email}</strong><br><span style="font-size:11px;color:var(--text-dim)">${t.role} · ${(t.allowed_modules||[]).join(', ')}</span></div>${t.role!=='founder'?`<button class="btn danger" onclick="removeAccount('${t.id}','${t.email}')">Hapus</button>`:'<span class="badge pass">FOUNDER</span>'}</div>`).join("");}
 
-document.getElementById("btnSettings").onclick=()=>{if(USER_ROLE!=='founder'){toast("Hanya Founder yang bisa akses.","err");return;}document.getElementById("settingsModal").classList.add("active");const t=DATA.settings.theme||{};document.getElementById("setAccent").value=t.accent||"#C2924A";document.getElementById("setLoginBg").value=t.login_bg||"";document.getElementById("setLogo").value=t.logo||"";document.getElementById("setRules").value=DATA.settings.rules||"";};
+document.getElementById("btnSettings").onclick=()=>{if(USER_ROLE!=='founder'){toast("Hanya Founder.","err");return;}document.getElementById("settingsModal").classList.add("active");const t=DATA.settings.theme||{};document.getElementById("setAccent").value=t.accent||"#C2924A";document.getElementById("setLoginBg").value=t.login_bg||"";document.getElementById("setLogo").value=t.logo||"";document.getElementById("setRules").value=DATA.settings.rules||"";};
 function closeSettings(){document.getElementById("settingsModal").classList.remove("active");}
 function switchTab(id){document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.querySelectorAll(".tab-content").forEach(t=>t.classList.remove("active"));document.getElementById(id).classList.add("active");event.target.classList.add("active");}
-async function addTeamMember(){const email=document.getElementById("newTeamEmail").value.trim(),role=document.getElementById("newTeamRole").value,mods=Array.from(document.querySelectorAll("#tabTeam .module-check input:checked")).map(c=>c.value);if(!email)return toast("Isi email","err");const uid=prompt("User ID (UUID):");if(!uid)return;try{await safeFetch(`${SB_URL}/rest/v1/team`,{method:"POST",headers:HDR,body:JSON.stringify({id:uid,email,role,allowed_modules:mods})});toast("Tim ditambahkan.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
-async function removeTeam(id){if(!confirm("Hapus dari tim?"))return;try{await safeFetch(`${SB_URL}/rest/v1/team?id=eq.${id}`,{method:"DELETE",headers:HDR});toast("Dihapus.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
-async function createAccount(){const email=document.getElementById("newAccEmail").value.trim(),pass=document.getElementById("newAccPass").value,role=document.getElementById("newAccRole").value,mods=Array.from(document.querySelectorAll("#tabBuatAkun .module-check input:checked")).map(c=>c.value),msg=document.getElementById("createAccMsg");msg.textContent="";msg.style.color="var(--text-dim)";if(!email||!pass){msg.textContent="Email & password wajib.";msg.style.color="var(--fail)";return;}if(pass.length<6){msg.textContent="Password min 6.";msg.style.color="var(--fail)";return;}if(!mods.length){msg.textContent="Pilih 1 modul.";msg.style.color="var(--fail)";return;}if(!confirm(`Buat ${email} (${role})?`))return;msg.textContent="Membuat...";try{const ar=await fetch(`${SB_URL}/auth/v1/signup`,{method:"POST",headers:AUTH_HDR,body:JSON.stringify({email,password:pass})});const ad=await ar.json();if(!ar.ok){msg.textContent="Gagal: "+(ad.error_description||"email sudah ada");msg.style.color="var(--fail)";return;}const tr=await fetch(`${SB_URL}/rest/v1/team`,{method:"POST",headers:HDR,body:JSON.stringify({id:ad.user.id,email:ad.user.email,role,allowed_modules:mods})});if(!tr.ok){msg.textContent="Akun dibuat, tim gagal: "+tr.status;msg.style.color="var(--warn)";return;}msg.textContent=`✅ ${email} dibuat.`;msg.style.color="var(--pass)";document.getElementById("newAccEmail").value="";document.getElementById("newAccPass").value="";loadAllData();}catch(e){msg.textContent="Error: "+e.message;msg.style.color="var(--fail)";}}
-async function removeAccount(id,email){if(!confirm(`Hapus ${email}?`))return;try{await safeFetch(`${SB_URL}/rest/v1/team?id=eq.${id}`,{method:"DELETE",headers:HDR});toast("Dihapus.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
-async function saveTheme(){const v={accent:document.getElementById("setAccent").value,login_bg:document.getElementById("setLoginBg").value,logo:document.getElementById("setLogo").value};try{await safeFetch(`${SB_URL}/rest/v1/settings`,{method:"POST",headers:{...HDR,"Prefer":"resolution=merge-duplicates"},body:JSON.stringify({key:"theme",value:v})});toast("Disimpan.","ok");closeSettings();loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
-async function saveRules(){const v=document.getElementById("setRules").value;try{await safeFetch(`${SB_URL}/rest/v1/settings`,{method:"POST",headers:{...HDR,"Prefer":"resolution=merge-duplicates"},body:JSON.stringify({key:"rules",value:v})});toast("Disimpan.","ok");closeSettings();loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
-async function resetData(){if(USER_ROLE!=='founder')return toast("Hanya Founder.","err");if(!confirm("Yakin hapus SEMUA data?"))return;if(!confirm("Konfirmasi lagi: hapus permanen?"))return;try{await safeFetch(`${SB_URL}/rest/v1/activity_logs`,{method:"DELETE",headers:HDR});await safeFetch(`${SB_URL}/rest/v1/director_chat`,{method:"DELETE",headers:HDR});await safeFetch(`${SB_URL}/rest/v1/submissions`,{method:"DELETE",headers:HDR});await safeFetch(`${SB_URL}/rest/v1/transactions`,{method:"DELETE",headers:HDR});toast("Data direset.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
+async function addTeamMember(){const email=document.getElementById("newTeamEmail").value.trim(),role=document.getElementById("newTeamRole").value,mods=Array.from(document.querySelectorAll("#tabTeam .module-check input:checked")).map(c=>c.value);if(!email)return toast("Isi email","err");const uid=prompt("User ID (UUID):");if(!uid)return;try{await safeFetch(`${SB_URL}/rest/v1/team`,{method:"POST",body:JSON.stringify({id:uid,email,role,allowed_modules:mods})});toast("Tim ditambahkan.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
+async function removeTeam(id){if(!confirm("Hapus dari tim?"))return;try{await safeFetch(`${SB_URL}/rest/v1/team?id=eq.${id}`,{method:"DELETE"});toast("Dihapus.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
+async function createAccount(){const email=document.getElementById("newAccEmail").value.trim(),pass=document.getElementById("newAccPass").value,role=document.getElementById("newAccRole").value,mods=Array.from(document.querySelectorAll("#tabBuatAkun .module-check input:checked")).map(c=>c.value),msg=document.getElementById("createAccMsg");msg.textContent="";msg.style.color="var(--text-dim)";if(!email||!pass){msg.textContent="Email & password wajib.";msg.style.color="var(--fail)";return;}if(pass.length<6){msg.textContent="Password min 6.";msg.style.color="var(--fail)";return;}if(!mods.length){msg.textContent="Pilih 1 modul.";msg.style.color="var(--fail)";return;}if(!confirm(`Buat ${email} (${role})?`))return;msg.textContent="Membuat...";try{const ar=await fetch(`${SB_URL}/auth/v1/signup`,{method:"POST",headers:AUTH_HDR,body:JSON.stringify({email,password:pass})});const ad=await ar.json();if(!ar.ok){msg.textContent="Gagal: "+(ad.error_description||"email sudah ada");msg.style.color="var(--fail)";return;}await safeFetch(`${SB_URL}/rest/v1/team`,{method:"POST",body:JSON.stringify({id:ad.user.id,email:ad.user.email,role,allowed_modules:mods})});msg.textContent=`✅ ${email} dibuat.`;msg.style.color="var(--pass)";document.getElementById("newAccEmail").value="";document.getElementById("newAccPass").value="";loadAllData();}catch(e){msg.textContent="Error: "+e.message;msg.style.color="var(--fail)";}}
+async function removeAccount(id,email){if(!confirm(`Hapus ${email}?`))return;try{await safeFetch(`${SB_URL}/rest/v1/team?id=eq.${id}`,{method:"DELETE"});toast("Dihapus.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
+async function saveTheme(){const v={accent:document.getElementById("setAccent").value,login_bg:document.getElementById("setLoginBg").value,logo:document.getElementById("setLogo").value};try{await safeFetch(`${SB_URL}/rest/v1/settings`,{method:"POST",headers:{"Prefer":"resolution=merge-duplicates","Content-Type":"application/json"},body:JSON.stringify({key:"theme",value:v})});toast("Disimpan.","ok");closeSettings();loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
+async function saveRules(){const v=document.getElementById("setRules").value;try{await safeFetch(`${SB_URL}/rest/v1/settings`,{method:"POST",headers:{"Prefer":"resolution=merge-duplicates","Content-Type":"application/json"},body:JSON.stringify({key:"rules",value:v})});toast("Disimpan.","ok");closeSettings();loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
+async function resetData(){if(USER_ROLE!=='founder')return toast("Hanya Founder.","err");if(!confirm("Yakin hapus SEMUA data?"))return;if(!confirm("Konfirmasi lagi: hapus permanen?"))return;try{await safeFetch(`${SB_URL}/rest/v1/activity_logs`,{method:"DELETE"});await safeFetch(`${SB_URL}/rest/v1/director_chat`,{method:"DELETE"});await safeFetch(`${SB_URL}/rest/v1/submissions`,{method:"DELETE"});await safeFetch(`${SB_URL}/rest/v1/transactions`,{method:"DELETE"});toast("Data direset.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
 
-// ===== CHAT: panggil Edge Function (API key TIDAK ada di browser) =====
 async function sendChat(){
   const i=document.getElementById("chatInput"),m=i.value.trim();if(!m)return;
   try{
-    await safeFetch(`${SB_URL}/rest/v1/director_chat`,{method:"POST",headers:HDR,body:JSON.stringify({sender:"founder",message:m})});
+    await safeFetch(`${SB_URL}/rest/v1/director_chat`,{method:"POST",body:JSON.stringify({sender:"founder",message:m})});
     i.value="";loadAllData();
     let reply="Maaf, sistem gangguan.";
     try{
-      const r=await fetch(FN_CHAT,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({message:m})});
+      const r=await fetch(FN_CHAT,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+getToken(),"Content-Type":"application/json"},body:JSON.stringify({message:m})});
       const d=await r.json();reply=d.reply||reply;
     }catch(e){console.error("Function error:",e);}
-    await safeFetch(`${SB_URL}/rest/v1/director_chat`,{method:"POST",headers:HDR,body:JSON.stringify({sender:"director",message:reply})});
+    await safeFetch(`${SB_URL}/rest/v1/director_chat`,{method:"POST",body:JSON.stringify({sender:"director",message:reply})});
     loadAllData();
   }catch(e){toast("Gagal kirim: "+e.message,"err");}
 }
-async function clearChat(){if(!confirm("Hapus semua chat?"))return;try{await safeFetch(`${SB_URL}/rest/v1/director_chat`,{method:"DELETE",headers:HDR});toast("Chat dihapus.","ok");loadAllData();}catch(e){toast("Gagal hapus chat: "+e.message,"err");}}
-async function clearLogs(){if(!confirm("Hapus semua log?"))return;try{await safeFetch(`${SB_URL}/rest/v1/activity_logs`,{method:"DELETE",headers:HDR});toast("Log dihapus.","ok");loadAllData();}catch(e){toast("Gagal hapus log: "+e.message,"err");}}
-async function confirmDana(id){try{await safeFetch(`${SB_URL}/rest/v1/transactions?id=eq.${id}`,{method:"PATCH",headers:HDR,body:JSON.stringify({status:"verified"})});toast("Dana dicatat.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
-async function hapusProduk(id,title){if(USER_ROLE!=='founder')return toast("Hanya Founder.","err");if(!confirm(`Hapus "${title}"?`))return;try{await safeFetch(`${SB_URL}/rest/v1/submissions?id=eq.${id}`,{method:"DELETE",headers:HDR});toast("Produk dihapus.","ok");loadAllData();}catch(e){toast("Gagal hapus: "+e.message,"err");}}
-async function handleEskalasi(id){try{await safeFetch(`${SB_URL}/rest/v1/escalations?id=eq.${id}`,{method:"PATCH",headers:HDR,body:JSON.stringify({resolved:true})});toast("Keputusan dicatat.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
-async function sendChatFile(){const f=document.getElementById("chatFile").files[0];if(!f)return;try{const r=await fetch(`${SB_URL}/storage/v1/object/chat_files/${Date.now()}_${f.name}`,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SERVICE_ROLE},body:f});if(!r.ok)throw new Error("Upload gagal: "+r.status);const url=`${SB_URL}/storage/v1/object/public/chat_files/${Date.now()}_${f.name}`;await safeFetch(`${SB_URL}/rest/v1/director_chat`,{method:"POST",headers:HDR,body:JSON.stringify({sender:"founder",message:"File terkirim",file_url:url,file_name:f.name})});toast("File terkirim.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
+async function clearChat(){if(!confirm("Hapus semua chat?"))return;try{await safeFetch(`${SB_URL}/rest/v1/director_chat`,{method:"DELETE"});toast("Chat dihapus.","ok");loadAllData();}catch(e){toast("Gagal hapus chat: "+e.message,"err");}}
+async function clearLogs(){if(!confirm("Hapus semua log?"))return;try{await safeFetch(`${SB_URL}/rest/v1/activity_logs`,{method:"DELETE"});toast("Log dihapus.","ok");loadAllData();}catch(e){toast("Gagal hapus log: "+e.message,"err");}}
+async function confirmDana(id){try{await safeFetch(`${SB_URL}/rest/v1/transactions?id=eq.${id}`,{method:"PATCH",body:JSON.stringify({status:"verified"})});toast("Dana dicatat.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
+async function hapusProduk(id,title){if(USER_ROLE!=='founder')return toast("Hanya Founder.","err");if(!confirm(`Hapus "${title}"?`))return;try{await safeFetch(`${SB_URL}/rest/v1/submissions?id=eq.${id}`,{method:"DELETE"});toast("Produk dihapus.","ok");loadAllData();}catch(e){toast("Gagal hapus: "+e.message,"err");}}
+async function handleEskalasi(id){try{await safeFetch(`${SB_URL}/rest/v1/escalations?id=eq.${id}`,{method:"PATCH",body:JSON.stringify({resolved:true})});toast("Keputusan dicatat.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
+async function sendChatFile(){const f=document.getElementById("chatFile").files[0];if(!f)return;try{const r=await fetch(`${SB_URL}/storage/v1/object/chat_files/${Date.now()}_${f.name}`,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+getToken()},body:f});if(!r.ok)throw new Error("Upload gagal: "+r.status);const url=`${SB_URL}/storage/v1/object/public/chat_files/${Date.now()}_${f.name}`;await safeFetch(`${SB_URL}/rest/v1/director_chat`,{method:"POST",body:JSON.stringify({sender:"founder",message:"File terkirim",file_url:url,file_name:f.name})});toast("File terkirim.","ok");loadAllData();}catch(e){toast("Gagal: "+e.message,"err");}}
 let recognition=null;
 function toggleVoice(){const b=document.getElementById("btnVoice");if(!recognition){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("Browser tidak support voice.","err");return;}recognition=new SR();recognition.lang="id-ID";recognition.continuous=false;recognition.onresult=e=>{document.getElementById("chatInput").value+=e.results[0][0].transcript+" ";};recognition.onend=()=>b.classList.remove("recording");}if(b.classList.contains("recording")){recognition.stop();}else{recognition.start();b.classList.add("recording");}}
 
