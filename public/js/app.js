@@ -1,14 +1,12 @@
 const SB_URL="https://laukqlxtjvdtyftatoit.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhdWtxbHh0anZkdHlmdGF0b2l0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzczMzMsImV4cCI6MjExMzUxMzMzM30.zJT71-kI-bIXLDD1bJx_d57bRYDUg11XzTRbpWJdrQg";
 // ====== TEMPEL SERVICE ROLE KEY-MU DI ANTARA TANDA KUTIP ======
-const SERVICE_ROLE="ISI_SERVICE_ROLE_KEY_DISINI";
-const DEFAULT_PIN="444033";
-
+const SERVICE_ROLE="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhdWtxbHh0anZkdHlmdGF0b2l0Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NzkzNzMzMywiZXhwIjoyMTEzNTEzMzMzfQ.GL9_31zChecppY4es832B3TLF_PYv0veF-cqJZ5AqGI";
 const HDR={apikey:SB_KEY,Authorization:"Bearer "+SERVICE_ROLE,"Content-Type":"application/json"};
 const AUTH_HDR={apikey:SB_KEY,"Content-Type":"application/json"};
 
 let DATA={saldo:0,produkLive:0,eskalasi:[],pendingTx:[],products:[],logs:[],chats:[],team:[],settings:{},divisions:[]};
-let CURRENT_USER=null,USER_ROLE=null,FOUNDER_PIN=DEFAULT_PIN,POLL=null;
+let CURRENT_USER=null,USER_ROLE=null,POLL=null;
 const fmt=n=>"Rp "+Number(n).toLocaleString("id-ID");
 const rel=iso=>{const m=Math.floor((Date.now()-new Date(iso).getTime())/60000);if(m<1)return"baru saja";if(m<60)return m+"m lalu";const h=Math.floor(m/60);if(h<24)return h+"j lalu";return Math.floor(h/24)+"h lalu";};
 
@@ -41,17 +39,6 @@ async function doLogin(){
 function doLogout(){localStorage.removeItem("joy_token");localStorage.removeItem("joy_user");location.reload();}
 function startPoll(){if(POLL)clearInterval(POLL);POLL=setInterval(()=>{if(USER_ROLE)loadAllData();},15000);}
 
-function showForgotPin(){document.getElementById("forgotPinModal").classList.add("active");}
-function closeForgotPin(){document.getElementById("forgotPinModal").classList.remove("active");}
-async function resetPin(){
-  const e=document.getElementById("forgotEmail").value.trim(),m=document.getElementById("forgotPinMsg");m.textContent="";m.style.color="var(--text-dim)";
-  if(!e){m.textContent="Isi email Founder.";m.style.color="var(--fail)";return;}
-  const r=await fetch(`${SB_URL}/rest/v1/team?select=role&email=eq.${e}`,{headers:HDR});const d=await r.json();
-  if(!d.length||d[0].role!=='founder'){m.textContent="Email ini bukan Founder.";m.style.color="var(--fail)";return;}
-  await fetch(`${SB_URL}/rest/v1/settings`,{method:"POST",headers:{...HDR,"Prefer":"resolution=merge-duplicates"},body:JSON.stringify({key:"founder_pin",value:JSON.stringify(DEFAULT_PIN)})});
-  m.textContent="PIN direset ke default.";m.style.color="var(--pass)";setTimeout(closeForgotPin,2000);
-}
-
 async function loadAllData(){
   try{
     const [p,tv,ta,es,pt,prod,log,chat,setRes,teamRes,divRes]=await Promise.all([
@@ -71,7 +58,6 @@ async function loadAllData(){
     DATA.produkLive=(p||[]).filter(x=>x.status==="live").length;
     DATA.eskalasi=es||[];DATA.pendingTx=pt||[];DATA.products=prod||[];DATA.logs=log||[];DATA.chats=chat||[];DATA.team=teamRes||[];DATA.divisions=divRes||[];
     DATA.settings={};(setRes||[]).forEach(s=>{try{DATA.settings[s.key]=JSON.parse(s.value);}catch(e){}});
-    if(DATA.settings.founder_pin)FOUNDER_PIN=DATA.settings.founder_pin;
     applyTheme();renderAll();
   }catch(e){console.error(e);}
 }
@@ -90,23 +76,22 @@ function renderTeam(){document.getElementById("teamList").innerHTML=DATA.team.ma
 function renderDivisi(){document.getElementById("divisiList").innerHTML=DATA.divisions.length?DATA.divisions.map(d=>`<div class="card" style="margin-bottom:14px"><div class="section-head"><h3>${d.name}</h3><span class="tag">${d.agencies?.length||0} agency</span></div><div class="item-meta">${d.description||''}</div>${d.agencies?.map(a=>`<div class="team-item" style="margin-top:8px"><div><strong>${a.name}</strong><br><span style="font-size:11px;color:var(--text-dim)">${a.type} · ${a.status}</span></div></div>`).join('')||''}</div>`).join(""):'<div class="empty">Belum ada divisi.</div>';}
 function renderAccountList(){const el=document.getElementById("accountList");if(!el)return;el.innerHTML=DATA.team.map(t=>`<div class="team-item"><div><strong>${t.email}</strong><br><span style="font-size:11px;color:var(--text-dim)">${t.role} · ${(t.allowed_modules||[]).join(', ')}</span></div>${t.role!=='founder'?`<button class="btn danger" onclick="removeAccount('${t.id}','${t.email}')">Hapus</button>`:'<span class="badge pass">FOUNDER</span>'}</div>`).join("");}
 
-document.getElementById("btnSettings").onclick=()=>{if(USER_ROLE!=='founder'){alert("Hanya Founder.");return;}document.getElementById("settingsModal").classList.add("active");const t=DATA.settings.theme||{};document.getElementById("setAccent").value=t.accent||"#C2924A";document.getElementById("setLoginBg").value=t.login_bg||"";document.getElementById("setLogo").value=t.logo||"";document.getElementById("setRules").value=DATA.settings.rules||"";};
+document.getElementById("btnSettings").onclick=()=>{if(USER_ROLE!=='founder'){alert("Hanya Founder yang bisa akses pengaturan.");return;}document.getElementById("settingsModal").classList.add("active");const t=DATA.settings.theme||{};document.getElementById("setAccent").value=t.accent||"#C2924A";document.getElementById("setLoginBg").value=t.login_bg||"";document.getElementById("setLogo").value=t.logo||"";document.getElementById("setRules").value=DATA.settings.rules||"";};
 function closeSettings(){document.getElementById("settingsModal").classList.remove("active");}
 function switchTab(id){document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.querySelectorAll(".tab-content").forEach(t=>t.classList.remove("active"));document.getElementById(id).classList.add("active");event.target.classList.add("active");}
 async function addTeamMember(){const email=document.getElementById("newTeamEmail").value.trim(),role=document.getElementById("newTeamRole").value,mods=Array.from(document.querySelectorAll("#tabTeam .module-check input:checked")).map(c=>c.value);if(!email)return alert("Isi email");const uid=prompt("User ID (UUID):");if(!uid)return;await fetch(`${SB_URL}/rest/v1/team`,{method:"POST",headers:HDR,body:JSON.stringify({id:uid,email,role,allowed_modules:mods})});alert("Tim ditambahkan.");loadAllData();}
 async function removeTeam(id){if(!confirm("Hapus dari tim?"))return;await fetch(`${SB_URL}/rest/v1/team?id=eq.${id}`,{method:"DELETE",headers:HDR});loadAllData();}
-async function createAccount(){const email=document.getElementById("newAccEmail").value.trim(),pass=document.getElementById("newAccPass").value,role=document.getElementById("newAccRole").value,mods=Array.from(document.querySelectorAll("#tabBuatAkun .module-check input:checked")).map(c=>c.value),msg=document.getElementById("createAccMsg");msg.textContent="";msg.style.color="var(--text-dim)";if(!email||!pass){msg.textContent="Email & password wajib.";msg.style.color="var(--fail)";return;}if(pass.length<6){msg.textContent="Password min 6.";msg.style.color="var(--fail)";return;}if(!mods.length){msg.textContent="Pilih 1 modul.";msg.style.color="var(--fail)";return;}const pin=prompt("PIN Founder:");if(pin!==FOUNDER_PIN){msg.textContent="PIN salah.";msg.style.color="var(--fail)";return;}if(!confirm(`Buat ${email} (${role})?`))return;msg.textContent="Membuat...";try{const ar=await fetch(`${SB_URL}/auth/v1/signup`,{method:"POST",headers:AUTH_HDR,body:JSON.stringify({email,password:pass})});const ad=await ar.json();if(!ar.ok){msg.textContent="Gagal: "+(ad.error_description||"email sudah ada");msg.style.color="var(--fail)";return;}const tr=await fetch(`${SB_URL}/rest/v1/team`,{method:"POST",headers:HDR,body:JSON.stringify({id:ad.user.id,email:ad.user.email,role,allowed_modules:mods})});if(!tr.ok){msg.textContent="Akun dibuat, tim gagal.";msg.style.color="var(--warn)";return;}msg.textContent=`✅ ${email} dibuat.`;msg.style.color="var(--pass)";document.getElementById("newAccEmail").value="";document.getElementById("newAccPass").value="";loadAllData();}catch(e){msg.textContent="Error: "+e.message;msg.style.color="var(--fail)";}}
-async function removeAccount(id,email){if(!confirm(`Hapus ${email}?`))return;const pin=prompt("PIN Founder:");if(pin!==FOUNDER_PIN)return alert("PIN salah");await fetch(`${SB_URL}/rest/v1/team?id=eq.${id}`,{method:"DELETE",headers:HDR});loadAllData();}
+async function createAccount(){const email=document.getElementById("newAccEmail").value.trim(),pass=document.getElementById("newAccPass").value,role=document.getElementById("newAccRole").value,mods=Array.from(document.querySelectorAll("#tabBuatAkun .module-check input:checked")).map(c=>c.value),msg=document.getElementById("createAccMsg");msg.textContent="";msg.style.color="var(--text-dim)";if(!email||!pass){msg.textContent="Email & password wajib.";msg.style.color="var(--fail)";return;}if(pass.length<6){msg.textContent="Password min 6.";msg.style.color="var(--fail)";return;}if(!mods.length){msg.textContent="Pilih 1 modul.";msg.style.color="var(--fail)";return;}if(!confirm(`Buat ${email} (${role})?`))return;msg.textContent="Membuat...";try{const ar=await fetch(`${SB_URL}/auth/v1/signup`,{method:"POST",headers:AUTH_HDR,body:JSON.stringify({email,password:pass})});const ad=await ar.json();if(!ar.ok){msg.textContent="Gagal: "+(ad.error_description||"email sudah ada");msg.style.color="var(--fail)";return;}const tr=await fetch(`${SB_URL}/rest/v1/team`,{method:"POST",headers:HDR,body:JSON.stringify({id:ad.user.id,email:ad.user.email,role,allowed_modules:mods})});if(!tr.ok){msg.textContent="Akun dibuat, tim gagal.";msg.style.color="var(--warn)";return;}msg.textContent=`✅ ${email} dibuat.`;msg.style.color="var(--pass)";document.getElementById("newAccEmail").value="";document.getElementById("newAccPass").value="";loadAllData();}catch(e){msg.textContent="Error: "+e.message;msg.style.color="var(--fail)";}}
+async function removeAccount(id,email){if(!confirm(`Hapus ${email}?`))return;await fetch(`${SB_URL}/rest/v1/team?id=eq.${id}`,{method:"DELETE",headers:HDR});loadAllData();}
 async function saveTheme(){const v={accent:document.getElementById("setAccent").value,login_bg:document.getElementById("setLoginBg").value,logo:document.getElementById("setLogo").value};await fetch(`${SB_URL}/rest/v1/settings`,{method:"POST",headers:{...HDR,"Prefer":"resolution=merge-duplicates"},body:JSON.stringify({key:"theme",value:v})});alert("Disimpan.");closeSettings();loadAllData();}
 async function saveRules(){const v=document.getElementById("setRules").value;await fetch(`${SB_URL}/rest/v1/settings`,{method:"POST",headers:{...HDR,"Prefer":"resolution=merge-duplicates"},body:JSON.stringify({key:"rules",value:v})});alert("Disimpan.");closeSettings();loadAllData();}
-async function changePin(){const n=document.getElementById("setNewPin").value;if(!n||n.length<4)return alert("PIN min 4");await fetch(`${SB_URL}/rest/v1/settings`,{method:"POST",headers:{...HDR,"Prefer":"resolution=merge-duplicates"},body:JSON.stringify({key:"founder_pin",value:n})});alert("PIN diganti.");document.getElementById("setNewPin").value="";FOUNDER_PIN=n;}
-async function resetData(){const pin=prompt("PIN Founder:");if(pin!==FOUNDER_PIN)return alert("PIN salah");if(!confirm("Yakin hapus SEMUA?"))return;await fetch(`${SB_URL}/rest/v1/activity_logs`,{method:"DELETE",headers:HDR});await fetch(`${SB_URL}/rest/v1/director_chat`,{method:"DELETE",headers:HDR});await fetch(`${SB_URL}/rest/v1/submissions`,{method:"DELETE",headers:HDR});await fetch(`${SB_URL}/rest/v1/transactions`,{method:"DELETE",headers:HDR});alert("Reset.");loadAllData();}
+async function resetData(){if(USER_ROLE!=='founder')return alert("Hanya Founder.");if(!confirm("Yakin hapus SEMUA data? Tidak bisa dibatalkan!"))return;if(!confirm("Konfirmasi sekali lagi: hapus permanen?"))return;await fetch(`${SB_URL}/rest/v1/activity_logs`,{method:"DELETE",headers:HDR});await fetch(`${SB_URL}/rest/v1/director_chat`,{method:"DELETE",headers:HDR});await fetch(`${SB_URL}/rest/v1/submissions`,{method:"DELETE",headers:HDR});await fetch(`${SB_URL}/rest/v1/transactions`,{method:"DELETE",headers:HDR});alert("Reset.");loadAllData();}
 
 async function sendChat(){const i=document.getElementById("chatInput"),m=i.value.trim();if(!m)return;await fetch(`${SB_URL}/rest/v1/director_chat`,{method:"POST",headers:HDR,body:JSON.stringify({sender:"founder",message:m})});i.value="";loadAllData();setTimeout(async()=>{await fetch(`${SB_URL}/rest/v1/director_chat`,{method:"POST",headers:HDR,body:JSON.stringify({sender:"director",message:"Perintah dicatat, Founder."})});loadAllData();},1000);}
 async function clearChat(){if(confirm("Hapus chat?")){await fetch(`${SB_URL}/rest/v1/director_chat`,{method:"DELETE",headers:HDR});loadAllData();}}
 async function clearLogs(){if(confirm("Hapus log?")){await fetch(`${SB_URL}/rest/v1/activity_logs`,{method:"DELETE",headers:HDR});loadAllData();}}
 async function confirmDana(id){await fetch(`${SB_URL}/rest/v1/transactions?id=eq.${id}`,{method:"PATCH",headers:HDR,body:JSON.stringify({status:"verified"})});loadAllData();}
-async function hapusProduk(id,title){const pin=prompt(`PIN hapus "${title}":`);if(pin!==FOUNDER_PIN)return alert("PIN salah");await fetch(`${SB_URL}/rest/v1/submissions?id=eq.${id}`,{method:"DELETE",headers:HDR});loadAllData();}
+async function hapusProduk(id,title){if(USER_ROLE!=='founder')return alert("Hanya Founder.");if(!confirm(`Hapus "${title}"?`))return;await fetch(`${SB_URL}/rest/v1/submissions?id=eq.${id}`,{method:"DELETE",headers:HDR});loadAllData();}
 async function handleEskalasi(id){await fetch(`${SB_URL}/rest/v1/escalations?id=eq.${id}`,{method:"PATCH",headers:HDR,body:JSON.stringify({resolved:true})});loadAllData();}
 async function sendChatFile(){const f=document.getElementById("chatFile").files[0];if(!f)return;const r=await fetch(`${SB_URL}/storage/v1/object/chat_files/${Date.now()}_${f.name}`,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SERVICE_ROLE},body:f});if(r.ok){const url=`${SB_URL}/storage/v1/object/public/chat_files/${Date.now()}_${f.name}`;await fetch(`${SB_URL}/rest/v1/director_chat`,{method:"POST",headers:HDR,body:JSON.stringify({sender:"founder",message:"File terkirim",file_url:url,file_name:f.name})});loadAllData();}}
 let recognition=null;
