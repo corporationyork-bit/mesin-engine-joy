@@ -1,13 +1,5 @@
-import { Hono } from "hono";
-
-type Env = {
-  ASSETS: Fetcher;
+export default {
+  async fetch(): Promise<Response> {
+    return new Response("ok");
+  },
 };
-
-const app = new Hono<{ Bindings: Env }>();
-
-app.get("*", async (c) => {
-  return c.env.ASSETS.fetch(c.req.raw);
-});
-
-export default app;
