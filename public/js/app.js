@@ -1,10 +1,17 @@
-pconst SB_URL = "https://laukqlxtjvdtyftatoit.supabase.co";
+const SB_URL = "https://laukqlxtjvdtyftatoit.supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhdWtxbHh0anZkdHlmdGF0b2l0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzczMzMsImV4cCI6MjExMzUxMzMzM30.zJT71-kI-bIXLDD1bJx_d57bRYDUg11XzTRbpWJdrQg";
 const HDR = { apikey: SB_KEY, Authorization: "Bearer ", "Content-Type": "application/json" };
 const DEFAULT_PIN = "444033";
 
-// Inisialisasi Supabase Client untuk Realtime
-const supabase = window.supabase.createClient(SB_URL, SB_KEY);
+// ============ SUPABASE REALTIME (AMAN: opsional, tidak bikin crash) ============
+let supabase = null;
+try {
+  if (window.supabase && window.supabase.createClient) {
+    supabase = window.supabase.createClient(SB_URL, SB_KEY);
+  }
+} catch(e) {
+  console.warn("Realtime tidak aktif (CDN gagal load). Login tetap jalan.");
+}
 
 let DATA = { saldo:0, produkLive:0, eskalasi:[], pendingTx:[], products:[], logs:[], chats:[], team:[], settings:{}, divisions:[] };
 let CURRENT_USER = null;
@@ -20,7 +27,7 @@ async function checkAuth() {
   const userStr = localStorage.getItem("joy_user");
   if (!token || !userStr) { showLogin(); return; }
   HDR.Authorization = "Bearer " + token;
-  CURRENT_USER = JSON.parse(userStr);
+  try { CURRENT_USER = JSON.parse(userStr); } catch(e) { showLogin(); return; }
   try {
     const res = await fetch(`${SB_URL}/rest/v1/team?select=*&id=eq.${CURRENT_USER.id}`, { headers: HDR });
     const teamData = await res.json();
@@ -39,7 +46,7 @@ async function checkAuth() {
 function showLogin() {
   document.getElementById("loginScreen").style.display = "flex";
   document.getElementById("dashboardContent").style.display = "none";
-  supabase.removeAllChannels();
+  if (supabase) supabase.removeAllChannels();
 }
 
 async function doLogin() {
@@ -58,7 +65,7 @@ async function doLogin() {
     localStorage.setItem("joy_user", JSON.stringify(data.user));
     CURRENT_USER = data.user;
     checkAuth();
-  } catch(e) { err.textContent = "Koneksi gagal."; }
+  } catch(e) { err.textContent = "Koneksi gagal. Cek internet."; }
 }
 
 function doLogout() {
@@ -67,20 +74,21 @@ function doLogout() {
   location.reload();
 }
 
-// ============ REALTIME ============
+// ============ REALTIME (AMAN: cek dulu sebelum pakai) ============
 function startRealtime() {
-  supabase.removeAllChannels();
-  supabase
-    .channel('joy-dashboard-live')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => loadAllData())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'submissions' }, () => loadAllData())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'director_chat' }, () => loadAllData())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'activity_logs' }, () => loadAllData())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'escalations' }, () => loadAllData())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'team' }, () => loadAllData())
-    .subscribe((status) => {
-      if (status === 'SUBSCRIBED') console.log('✅ Realtime aktif.');
-    });
+  if (!supabase) { console.log("Realtime dilewati (CDN tidak tersedia)."); return; }
+  try {
+    supabase.removeAllChannels();
+    supabase
+      .channel('joy-dashboard-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => loadAllData())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'submissions' }, () => loadAllData())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'director_chat' }, () => loadAllData())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'activity_logs' }, () => loadAllData())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'escalations' }, () => loadAllData())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'team' }, () => loadAllData())
+      .subscribe((status) => { if (status === 'SUBSCRIBED') console.log('✅ Realtime aktif.'); });
+  } catch(e) { console.warn("Realtime gagal:", e); }
 }
 
 // ============ LUPA PIN ============
@@ -239,154 +247,4 @@ async function addTeamMember() {
   if (!email) return alert("Isi email");
   const userId = prompt("Masukkan User ID (UUID) dari Supabase Auth:");
   if (!userId) return;
-  await fetch(`${SB_URL}/rest/v1/team`, { method: "POST", headers: HDR, body: JSON.stringify({ id: userId, email, role, allowed_modules: mods }) });
-  alert("Tim ditambahkan."); loadAllData();
-}
-
-async function removeTeam(id) {
-  if (!confirm("Hapus user dari tim?")) return;
-  await fetch(`${SB_URL}/rest/v1/team?id=eq.${id}`, { method: "DELETE", headers: HDR });
-  loadAllData();
-}
-
-// ============ BUAT AKUN ============
-async function createAccount() {
-  const email = document.getElementById("newAccEmail").value.trim();
-  const pass = document.getElementById("newAccPass").value;
-  const role = document.getElementById("newAccRole").value;
-  const mods = Array.from(document.querySelectorAll("#tabBuatAkun .module-check input:checked")).map(c => c.value);
-  const msg = document.getElementById("createAccMsg");
-  msg.textContent = ""; msg.style.color = "var(--text-dim)";
-  if (!email || !pass) { msg.textContent = "Email & password wajib."; msg.style.color = "var(--fail)"; return; }
-  if (pass.length < 6) { msg.textContent = "Password minimal 6 karakter."; msg.style.color = "var(--fail)"; return; }
-  if (!mods.length) { msg.textContent = "Pilih minimal 1 modul."; msg.style.color = "var(--fail)"; return; }
-  const pin = prompt("Masukkan PIN Founder:");
-  if (pin !== FOUNDER_PIN) { msg.textContent = "PIN salah."; msg.style.color = "var(--fail)"; return; }
-  if (!confirm(`Buat akun ${email} dengan role ${role}?`)) return;
-  msg.textContent = "Membuat akun...";
-  try {
-    const authRes = await fetch(`${SB_URL}/auth/v1/signup`, {
-      method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password: pass })
-    });
-    const authData = await authRes.json();
-    if (!authRes.ok) { msg.textContent = "Gagal: " + (authData.error_description || "Email mungkin sudah terdaftar"); msg.style.color = "var(--fail)"; return; }
-    const teamRes = await fetch(`${SB_URL}/rest/v1/team`, {
-      method: "POST", headers: { ...HDR, "Prefer": "return=representation" },
-      body: JSON.stringify({ id: authData.user.id, email: authData.user.email, role, allowed_modules: mods })
-    });
-    if (!teamRes.ok) { msg.textContent = "Akun dibuat tapi gagal masuk tim."; msg.style.color = "var(--warn)"; return; }
-    msg.textContent = `✅ Akun ${email} berhasil dibuat. Bisa langsung login.`; msg.style.color = "var(--pass)";
-    document.getElementById("newAccEmail").value = "";
-    document.getElementById("newAccPass").value = "";
-    loadAllData();
-  } catch(e) { msg.textContent = "Error: " + e.message; msg.style.color = "var(--fail)"; }
-}
-
-async function removeAccount(id, email) {
-  if (!confirm(`Hapus akun ${email} dari tim?`)) return;
-  const pin = prompt("PIN Founder:");
-  if (pin !== FOUNDER_PIN) return alert("PIN salah");
-  await fetch(`${SB_URL}/rest/v1/team?id=eq.${id}`, { method: "DELETE", headers: HDR });
-  loadAllData();
-}
-
-async function saveTheme() {
-  const val = { accent: document.getElementById("setAccent").value, login_bg: document.getElementById("setLoginBg").value, logo: document.getElementById("setLogo").value };
-  await fetch(`${SB_URL}/rest/v1/settings`, { method: "POST", headers: {...HDR, "Prefer":"resolution=merge-duplicates"}, body: JSON.stringify({ key: "theme", value: val }) });
-  alert("Tampilan disimpan."); closeSettings(); loadAllData();
-}
-
-async function saveRules() {
-  const val = document.getElementById("setRules").value;
-  await fetch(`${SB_URL}/rest/v1/settings`, { method: "POST", headers: {...HDR, "Prefer":"resolution=merge-duplicates"}, body: JSON.stringify({ key: "rules", value: val }) });
-  alert("Peraturan disimpan."); closeSettings(); loadAllData();
-}
-
-async function changePin() {
-  const newPin = document.getElementById("setNewPin").value;
-  if (!newPin || newPin.length < 4) return alert("PIN minimal 4 angka");
-  await fetch(`${SB_URL}/rest/v1/settings`, { method: "POST", headers: {...HDR, "Prefer":"resolution=merge-duplicates"}, body: JSON.stringify({ key: "founder_pin", value: newPin }) });
-  alert("PIN diganti."); document.getElementById("setNewPin").value = "";
-  FOUNDER_PIN = newPin;
-}
-
-async function resetData() {
-  const pin = prompt("PIN Founder untuk konfirmasi RESET:");
-  if (pin !== FOUNDER_PIN) return alert("PIN salah!");
-  if (!confirm("Yakin hapus SEMUA data?")) return;
-  await fetch(`${SB_URL}/rest/v1/activity_logs`, { method: "DELETE", headers: HDR });
-  await fetch(`${SB_URL}/rest/v1/director_chat`, { method: "DELETE", headers: HDR });
-  await fetch(`${SB_URL}/rest/v1/submissions`, { method: "DELETE", headers: HDR });
-  await fetch(`${SB_URL}/rest/v1/transactions`, { method: "DELETE", headers: HDR });
-  alert("Data direset."); loadAllData();
-}
-
-// ============ CHAT ============
-async function sendChat() {
-  const input = document.getElementById("chatInput"); const msg = input.value.trim(); if (!msg) return;
-  await fetch(`${SB_URL}/rest/v1/director_chat`, { method: "POST", headers: HDR, body: JSON.stringify({ sender: "founder", message: msg }) });
-  input.value = ""; loadAllData();
-  setTimeout(async () => {
-    await fetch(`${SB_URL}/rest/v1/director_chat`, { method: "POST", headers: HDR, body: JSON.stringify({ sender: "director", message: "Perintah dicatat, Founder." }) });
-    loadAllData();
-  }, 1000);
-}
-async function clearChat() { if(confirm("Hapus chat?")){ await fetch(`${SB_URL}/rest/v1/director_chat`, { method: "DELETE", headers: HDR }); loadAllData(); } }
-async function clearLogs() { if(confirm("Hapus log?")){ await fetch(`${SB_URL}/rest/v1/activity_logs`, { method: "DELETE", headers: HDR }); loadAllData(); } }
-async function confirmDana(id) { await fetch(`${SB_URL}/rest/v1/transactions?id=eq.${id}`, { method: "PATCH", headers: HDR, body: JSON.stringify({ status: "verified" }) }); loadAllData(); }
-async function hapusProduk(id, title) {
-  const pin = prompt(`PIN untuk hapus "${title}":`); if (pin !== FOUNDER_PIN) return alert("PIN salah");
-  await fetch(`${SB_URL}/rest/v1/submissions?id=eq.${id}`, { method: "DELETE", headers: HDR }); loadAllData();
-}
-async function handleEskalasi(id) { await fetch(`${SB_URL}/rest/v1/escalations?id=eq.${id}`, { method: "PATCH", headers: HDR, body: JSON.stringify({ resolved: true }) }); loadAllData(); }
-
-async function sendChatFile() {
-  const f = document.getElementById("chatFile").files[0]; if (!f) return;
-  const r = await fetch(`${SB_URL}/storage/v1/object/chat_files/${Date.now()}_${f.name}`, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + localStorage.getItem("joy_token") }, body: f });
-  if (r.ok) {
-    const url = `${SB_URL}/storage/v1/object/public/chat_files/${Date.now()}_${f.name}`;
-    await fetch(`${SB_URL}/rest/v1/director_chat`, { method: "POST", headers: HDR, body: JSON.stringify({ sender: "founder", message: "File terkirim", file_url: url, file_name: f.name }) });
-    loadAllData();
-  }
-}
-
-let recognition = null;
-function toggleVoice() {
-  const btn = document.getElementById("btnVoice");
-  if (!recognition) {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { alert("Browser tidak support voice."); return; }
-    recognition = new SR(); recognition.lang = "id-ID"; recognition.continuous = false;
-    recognition.onresult = (e) => { document.getElementById("chatInput").value += e.results[0][0].transcript + " "; };
-    recognition.onend = () => btn.classList.remove("recording");
-  }
-  if (btn.classList.contains("recording")) { recognition.stop(); }
-  else { recognition.start(); btn.classList.add("recording"); }
-}
-
-// ============ SWIPE ============
-let currentPage = 0;
-const totalPages = 2;
-const swipeContainer = document.getElementById("swipeContainer");
-const swipeDots = document.querySelectorAll(".swipe-dot");
-
-function goToPage(page) {
-  if (page < 0 || page >= totalPages) return;
-  currentPage = page;
-  swipeContainer.style.transform = `translateX(-${page * 100}vw)`;
-  swipeDots.forEach((dot, i) => dot.classList.toggle("active", i === page));
-}
-
-let touchStartX = 0;
-document.getElementById("swipeWrapper").addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
-document.getElementById("swipeWrapper").addEventListener("touchend", e => {
-  const diff = touchStartX - e.changedTouches[0].screenX;
-  if (Math.abs(diff) > 50) {
-    if (diff > 0) goToPage(currentPage + 1);
-    else goToPage(currentPage - 1);
-  }
-}, { passive: true });
-
-// Init
-checkAuth();
+  await fetch(`${SB_URL}/rest/v1/team
