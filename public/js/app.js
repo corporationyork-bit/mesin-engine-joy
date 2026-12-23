@@ -3,6 +3,9 @@ const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 const HDR = { apikey: SB_KEY, Authorization: "Bearer ", "Content-Type": "application/json" };
 const DEFAULT_PIN = "444033";
 
+// Inisialisasi Supabase Client untuk Realtime
+const supabase = window.supabase.createClient(SB_URL, SB_KEY);
+
 let DATA = { saldo:0, produkLive:0, eskalasi:[], pendingTx:[], products:[], logs:[], chats:[], team:[], settings:{}, divisions:[] };
 let CURRENT_USER = null;
 let USER_ROLE = null;
@@ -29,12 +32,14 @@ async function checkAuth() {
     const allowed = teamData[0].allowed_modules || [];
     if (!allowed.includes('products')) document.getElementById("produkSection").style.display = "none";
     loadAllData();
+    startRealtime(); // <--- MULAI DENGARKAN PERUBAHAN LIVE
   } catch(e) { console.error(e); showLogin(); }
 }
 
 function showLogin() {
   document.getElementById("loginScreen").style.display = "flex";
   document.getElementById("dashboardContent").style.display = "none";
+  supabase.removeAllChannels(); // Matikan realtime saat logout
 }
 
 async function doLogin() {
@@ -60,6 +65,23 @@ function doLogout() {
   localStorage.removeItem("joy_token");
   localStorage.removeItem("joy_user");
   location.reload();
+}
+
+// ============ REALTIME SUBSCRIPTIONS ============
+function startRealtime() {
+  supabase.removeAllChannels(); // Bersihkan channel lama
+  
+  supabase
+    .channel('joy-dashboard-live')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => loadAllData())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'submissions' }, () => loadAllData())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'director_chat' }, () => loadAllData())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'activity_logs' }, () => loadAllData())
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        console.log('✅ Realtime aktif. Dashboard akan update otomatis.');
+      }
+    });
 }
 
 // ============ LUPA PIN ============
