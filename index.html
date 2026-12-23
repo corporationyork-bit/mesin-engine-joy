@@ -91,7 +91,6 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 </head>
 <body>
 
-<!-- LOGIN SCREEN -->
 <div id="loginScreen" style="position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px">
   <div class="card" style="width:100%;max-width:400px">
     <h2 style="margin-bottom:20px">🔐 Login JOY Corporation</h2>
@@ -104,7 +103,6 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
   </div>
 </div>
 
-<!-- FORGOT PIN MODAL -->
 <div class="modal-overlay" id="forgotPinModal">
 <div class="modal">
   <h2>🔑 Reset PIN Founder</h2>
@@ -116,7 +114,6 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 </div>
 </div>
 
-<!-- DASHBOARD -->
 <div id="dashboardContent" style="display:none">
 <header class="header">
 <div class="brand"><div><h1>JOY CORPORATION</h1><p class="sub">Kantor Digital Produk Digital</p></div></div>
@@ -136,7 +133,6 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 
 <div class="swipe-wrapper" id="swipeWrapper">
 <div class="swipe-container" id="swipeContainer">
-  
   <div class="swipe-page">
     <section class="metrics" style="grid-column: 1 / -1;">
       <div class="card metric"><div class="metric-label">Saldo Bulan Ini</div><div class="metric-value" id="mSaldo">Rp 0</div></div>
@@ -144,74 +140,31 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
       <div class="card metric"><div class="metric-label">Target Harian</div><div class="metric-value accent" id="mTarget">0/3</div></div>
       <div class="card metric"><div class="metric-label">🔍 Antrian QC</div><div class="metric-value" id="mQC">0</div><div class="item-meta" id="tagQC">menunggu dicek</div></div>
     </section>
-
     <section class="card" style="grid-column: 1 / -1; border-left: 4px solid var(--accent);">
       <div class="section-head"><h2>🎩 Meja Direktur (Eskalasi)</h2><span class="tag warn" id="tagEskalasi">0 butuh keputusan</span></div>
       <ul class="list" id="listEskalasi"><li class="empty">Tidak ada keputusan mendesak.</li></ul>
     </section>
-
     <div class="main">
       <div style="display:grid;gap:14px">
-        <section class="card">
-          <div class="section-head"><h2>📊 Progres Produksi</h2><span class="tag" id="tagProgres">0%</span></div>
-          <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
-          <div class="item-meta" style="margin-top:8px">Target: 3-5 produk berbeda per hari.</div>
-        </section>
-        <section class="card">
-          <div class="section-head"><h2>📜 Peraturan Kantor</h2></div>
-          <div class="rules-box" id="displayRules">Memuat...</div>
-        </section>
-        <section class="card">
-          <div class="section-head"><h2>💵 Dana Masuk (Menunggu)</h2><span class="tag warn" id="tagDana">0</span></div>
-          <ul class="list" id="listDana"><li class="empty">Tidak ada dana menunggu.</li></ul>
-        </section>
-        <section class="card" id="produkSection">
-          <div class="section-head"><h2>📦 Manajemen Produk</h2><span class="tag" id="tagProduk">0</span></div>
-          <ul class="list" id="listProduk"><li class="empty">Memuat...</li></ul>
-        </section>
+        <section class="card"><div class="section-head"><h2>📊 Progres Produksi</h2><span class="tag" id="tagProgres">0%</span></div><div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div><div class="item-meta" style="margin-top:8px">Target: 3-5 produk berbeda per hari.</div></section>
+        <section class="card"><div class="section-head"><h2>📜 Peraturan Kantor</h2></div><div class="rules-box" id="displayRules">Memuat...</div></section>
+        <section class="card"><div class="section-head"><h2>💵 Dana Masuk (Menunggu)</h2><span class="tag warn" id="tagDana">0</span></div><ul class="list" id="listDana"><li class="empty">Tidak ada dana menunggu.</li></ul></section>
+        <section class="card" id="produkSection"><div class="section-head"><h2>📦 Manajemen Produk</h2><span class="tag" id="tagProduk">0</span></div><ul class="list" id="listProduk"><li class="empty">Memuat...</li></ul></section>
       </div>
-
       <div style="display:grid;gap:14px">
-        <section class="card">
-          <div class="section-head"><h2>🤖 Chat Direktur</h2><button class="text-btn" onclick="clearChat()">Hapus</button></div>
-          <div class="chat-container">
-            <div class="chat-messages" id="chatMessages"></div>
-            <div class="chat-input-area">
-              <input type="file" id="chatFile" hidden onchange="sendChatFile()">
-              <button class="icon-btn" onclick="document.getElementById('chatFile').click()">📎</button>
-              <button class="icon-btn" id="btnVoice" onclick="toggleVoice()">🎤</button>
-              <input type="text" class="chat-input" id="chatInput" placeholder="Tanya Direktur..." onkeypress="if(event.key==='Enter')sendChat()">
-              <button class="icon-btn" onclick="sendChat()">➤</button>
-            </div>
-          </div>
-        </section>
-        <section class="card">
-          <div class="section-head"><h2>📝 Log Aktivitas</h2><button class="text-btn" onclick="clearLogs()">Hapus</button></div>
-          <ul class="list" id="listLog"><li class="empty">Memuat...</li></ul>
-        </section>
+        <section class="card"><div class="section-head"><h2>🤖 Chat Direktur</h2><button class="text-btn" onclick="clearChat()">Hapus</button></div><div class="chat-container"><div class="chat-messages" id="chatMessages"></div><div class="chat-input-area"><input type="file" id="chatFile" hidden onchange="sendChatFile()"><button class="icon-btn" onclick="document.getElementById('chatFile').click()">📎</button><button class="icon-btn" id="btnVoice" onclick="toggleVoice()">🎤</button><input type="text" class="chat-input" id="chatInput" placeholder="Tanya Direktur..." onkeypress="if(event.key==='Enter')sendChat()"><button class="icon-btn" onclick="sendChat()">➤</button></div></div></section>
+        <section class="card"><div class="section-head"><h2>📝 Log Aktivitas</h2><button class="text-btn" onclick="clearLogs()">Hapus</button></div><ul class="list" id="listLog"><li class="empty">Memuat...</li></ul></section>
       </div>
     </div>
   </div>
-
-  <div class="swipe-page">
-    <section class="card">
-      <div class="section-head"><h2>🏢 Divisi & Agency</h2></div>
-      <div id="divisiList"></div>
-    </section>
-  </div>
-
+  <div class="swipe-page"><section class="card"><div class="section-head"><h2>🏢 Divisi & Agency</h2></div><div id="divisiList"></div></section></div>
 </div>
 </div>
 
-<div class="swipe-dots" id="swipeDots">
-  <div class="swipe-dot active"></div>
-  <div class="swipe-dot"></div>
-</div>
-
+<div class="swipe-dots" id="swipeDots"><div class="swipe-dot active"></div><div class="swipe-dot"></div></div>
 <footer class="footer"><span>© JOY CORPORATION</span><span class="dim">Founder: Ade Kurnia Sandy</span></footer>
 </div>
 
-<!-- MODAL PENGATURAN -->
 <div class="modal-overlay" id="settingsModal">
 <div class="modal">
   <div class="section-head"><h2>⚙️ Pengaturan Founder</h2><button class="text-btn" onclick="closeSettings()">Tutup</button></div>
@@ -222,62 +175,39 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
     <button class="tab" onclick="switchTab('tabRules')">Peraturan</button>
     <button class="tab" onclick="switchTab('tabDanger')">Zona Bahaya</button>
   </div>
-
   <div id="tabTeam" class="tab-content active">
     <h3 style="font-size:14px;margin-bottom:10px">Tambah Akun Manual (via UUID)</h3>
     <label>Email User</label><input id="newTeamEmail" placeholder="email@domain.com"/>
-    <label>Role</label>
-    <select id="newTeamRole"><option value="viewer">Viewer</option><option value="team">Team</option></select>
+    <label>Role</label><select id="newTeamRole"><option value="viewer">Viewer</option><option value="team">Team</option></select>
     <label>Modul</label>
-    <div class="module-check">
-      <label><input type="checkbox" value="dashboard" checked> Dashboard</label>
-      <label><input type="checkbox" value="chat" checked> Chat</label>
-      <label><input type="checkbox" value="log" checked> Log</label>
-      <label><input type="checkbox" value="products"> Produk</label>
-    </div>
+    <div class="module-check"><label><input type="checkbox" value="dashboard" checked> Dashboard</label><label><input type="checkbox" value="chat" checked> Chat</label><label><input type="checkbox" value="log" checked> Log</label><label><input type="checkbox" value="products"> Produk</label></div>
     <button class="btn primary full" onclick="addTeamMember()">+ Tambah via UUID</button>
     <hr style="border-color:var(--border);margin:16px 0">
-    <h3 style="font-size:14px;margin-bottom:10px">Daftar Tim</h3>
-    <div id="teamList"></div>
+    <h3 style="font-size:14px;margin-bottom:10px">Daftar Tim</h3><div id="teamList"></div>
   </div>
-
   <div id="tabBuatAkun" class="tab-content">
     <h3 style="font-size:14px;margin-bottom:10px">Buat Akun Baru</h3>
     <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Akun langsung aktif. Butuh PIN Founder.</p>
     <label>Email</label><input id="newAccEmail" type="email" placeholder="nama@joy.id"/>
     <label>Password (min 6 karakter)</label><input id="newAccPass" type="password" placeholder="••••••••"/>
-    <label>Role</label>
-    <select id="newAccRole">
-      <option value="viewer">Viewer — Hanya lihat</option>
-      <option value="team">Team — Bantu operasional</option>
-      <option value="founder">Founder — Akses penuh</option>
-    </select>
+    <label>Role</label><select id="newAccRole"><option value="viewer">Viewer — Hanya lihat</option><option value="team">Team — Bantu operasional</option><option value="founder">Founder — Akses penuh</option></select>
     <label>Modul yang boleh diakses</label>
-    <div class="module-check">
-      <label><input type="checkbox" value="dashboard" checked> Dashboard</label>
-      <label><input type="checkbox" value="chat" checked> Chat</label>
-      <label><input type="checkbox" value="log" checked> Log</label>
-      <label><input type="checkbox" value="products"> Produk</label>
-    </div>
+    <div class="module-check"><label><input type="checkbox" value="dashboard" checked> Dashboard</label><label><input type="checkbox" value="chat" checked> Chat</label><label><input type="checkbox" value="log" checked> Log</label><label><input type="checkbox" value="products"> Produk</label></div>
     <button class="btn primary full" onclick="createAccount()">🔐 Buat Akun</button>
     <div id="createAccMsg" style="margin-top:10px;font-size:12px;min-height:16px"></div>
     <hr style="border-color:var(--border);margin:16px 0">
-    <h3 style="font-size:14px;margin-bottom:10px">Kelola Akun yang Ada</h3>
-    <div id="accountList"></div>
+    <h3 style="font-size:14px;margin-bottom:10px">Kelola Akun yang Ada</h3><div id="accountList"></div>
   </div>
-
   <div id="tabTheme" class="tab-content">
     <label>Warna Aksen (Hex)</label><input id="setAccent" type="color" style="height:40px;padding:2px"/>
     <label>URL Background Login</label><input id="setLoginBg" placeholder="https://..."/>
     <label>URL Logo/Avatar</label><input id="setLogo" placeholder="https://..."/>
     <button class="btn primary full" onclick="saveTheme()">Simpan Tampilan</button>
   </div>
-
   <div id="tabRules" class="tab-content">
     <label>Isi Peraturan Dashboard</label><textarea id="setRules"></textarea>
     <button class="btn primary full" onclick="saveRules()">Simpan Peraturan</button>
   </div>
-
   <div id="tabDanger" class="tab-content">
     <label>Ganti PIN Founder</label><input id="setNewPin" type="password" placeholder="PIN Baru (angka)"/>
     <button class="btn primary full" onclick="changePin()">Update PIN</button>
@@ -289,8 +219,6 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 </div>
 </div>
 
-<!-- CDN Supabase untuk Realtime -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="public/js/app.js"></script>
 </body>
 </html>
