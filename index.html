@@ -26,15 +26,12 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 .notif-list{list-style:none;max-height:300px;overflow-y:auto}
 .notif-item{padding:10px;border-bottom:1px solid var(--border);font-size:13px}
 .notif-item .time{font-size:11px;color:var(--text-dim);margin-top:4px}
-
-/* SWIPE CONTAINER */
 .swipe-wrapper{position:relative;overflow:hidden}
 .swipe-container{display:flex;transition:transform 0.3s ease;will-change:transform}
 .swipe-page{min-width:100vw;padding:18px;max-width:1200px;margin:0 auto}
 .swipe-dots{display:flex;justify-content:center;gap:8px;padding:10px}
 .swipe-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background 0.3s}
 .swipe-dot.active{background:var(--accent)}
-
 .main{display:grid;gap:14px;grid-template-columns:2fr 1fr}
 @media(max-width:900px){.main{grid-template-columns:1fr}}
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
@@ -75,8 +72,6 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 .chat-input-area{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
 .chat-input{flex:1;background:#1a1d24;border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;font-size:13px}
 .footer{padding:18px;text-align:center;font-size:12px;color:var(--text-dim)}
-
-/* MODAL */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
 .modal-overlay.active{display:flex}
 .modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);width:100%;max-width:500px;max-height:90vh;overflow-y:auto;padding:20px}
@@ -139,11 +134,9 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 <ul class="notif-list" id="notifList"></ul>
 </div>
 
-<!-- SWIPE CONTAINER -->
 <div class="swipe-wrapper" id="swipeWrapper">
 <div class="swipe-container" id="swipeContainer">
   
-  <!-- PAGE 1: DASHBOARD UTAMA -->
   <div class="swipe-page">
     <section class="metrics" style="grid-column: 1 / -1;">
       <div class="card metric"><div class="metric-label">Saldo Bulan Ini</div><div class="metric-value" id="mSaldo">Rp 0</div></div>
@@ -200,7 +193,6 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
     </div>
   </div>
 
-  <!-- PAGE 2: DIVISI (baru) -->
   <div class="swipe-page">
     <section class="card">
       <div class="section-head"><h2>🏢 Divisi & Agency</h2></div>
@@ -211,7 +203,6 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 </div>
 </div>
 
-<!-- SWIPE DOTS -->
 <div class="swipe-dots" id="swipeDots">
   <div class="swipe-dot active"></div>
   <div class="swipe-dot"></div>
@@ -226,17 +217,41 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
   <div class="section-head"><h2>⚙️ Pengaturan Founder</h2><button class="text-btn" onclick="closeSettings()">Tutup</button></div>
   <div class="tabs">
     <button class="tab active" onclick="switchTab('tabTeam')">Tim & Akses</button>
+    <button class="tab" onclick="switchTab('tabBuatAkun')">➕ Buat Akun</button>
     <button class="tab" onclick="switchTab('tabTheme')">Tampilan</button>
     <button class="tab" onclick="switchTab('tabRules')">Peraturan</button>
     <button class="tab" onclick="switchTab('tabDanger')">Zona Bahaya</button>
   </div>
 
   <div id="tabTeam" class="tab-content active">
-    <h3 style="font-size:14px;margin-bottom:10px">Tambah Akun Pemantauan</h3>
-    <label>Email User (Harus sudah terdaftar di Auth)</label>
-    <input id="newTeamEmail" placeholder="email@domain.com"/>
+    <h3 style="font-size:14px;margin-bottom:10px">Tambah Akun Manual (via UUID)</h3>
+    <label>Email User</label><input id="newTeamEmail" placeholder="email@domain.com"/>
     <label>Role</label>
-    <select id="newTeamRole"><option value="viewer">Viewer (Hanya Lihat)</option><option value="team">Team (Bantu Operasional)</option></select>
+    <select id="newTeamRole"><option value="viewer">Viewer</option><option value="team">Team</option></select>
+    <label>Modul</label>
+    <div class="module-check">
+      <label><input type="checkbox" value="dashboard" checked> Dashboard</label>
+      <label><input type="checkbox" value="chat" checked> Chat</label>
+      <label><input type="checkbox" value="log" checked> Log</label>
+      <label><input type="checkbox" value="products"> Produk</label>
+    </div>
+    <button class="btn primary full" onclick="addTeamMember()">+ Tambah via UUID</button>
+    <hr style="border-color:var(--border);margin:16px 0">
+    <h3 style="font-size:14px;margin-bottom:10px">Daftar Tim</h3>
+    <div id="teamList"></div>
+  </div>
+
+  <div id="tabBuatAkun" class="tab-content">
+    <h3 style="font-size:14px;margin-bottom:10px">Buat Akun Baru</h3>
+    <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Akun langsung aktif. Butuh PIN Founder.</p>
+    <label>Email</label><input id="newAccEmail" type="email" placeholder="nama@joy.id"/>
+    <label>Password (min 6 karakter)</label><input id="newAccPass" type="password" placeholder="••••••••"/>
+    <label>Role</label>
+    <select id="newAccRole">
+      <option value="viewer">Viewer — Hanya lihat</option>
+      <option value="team">Team — Bantu operasional</option>
+      <option value="founder">Founder — Akses penuh</option>
+    </select>
     <label>Modul yang boleh diakses</label>
     <div class="module-check">
       <label><input type="checkbox" value="dashboard" checked> Dashboard</label>
@@ -244,35 +259,31 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
       <label><input type="checkbox" value="log" checked> Log</label>
       <label><input type="checkbox" value="products"> Produk</label>
     </div>
-    <button class="btn primary full" onclick="addTeamMember()">+ Tambah ke Tim</button>
+    <button class="btn primary full" onclick="createAccount()">🔐 Buat Akun</button>
+    <div id="createAccMsg" style="margin-top:10px;font-size:12px;min-height:16px"></div>
     <hr style="border-color:var(--border);margin:16px 0">
-    <h3 style="font-size:14px;margin-bottom:10px">Daftar Tim Aktif</h3>
-    <div id="teamList"></div>
+    <h3 style="font-size:14px;margin-bottom:10px">Kelola Akun yang Ada</h3>
+    <div id="accountList"></div>
   </div>
 
   <div id="tabTheme" class="tab-content">
-    <label>Warna Aksen (Hex)</label>
-    <input id="setAccent" type="color" style="height:40px;padding:2px"/>
-    <label>URL Background Login (Kosongkan untuk default)</label>
-    <input id="setLoginBg" placeholder="https://..."/>
-    <label>URL Logo/Avatar (Kosongkan untuk default 'A')</label>
-    <input id="setLogo" placeholder="https://..."/>
+    <label>Warna Aksen (Hex)</label><input id="setAccent" type="color" style="height:40px;padding:2px"/>
+    <label>URL Background Login</label><input id="setLoginBg" placeholder="https://..."/>
+    <label>URL Logo/Avatar</label><input id="setLogo" placeholder="https://..."/>
     <button class="btn primary full" onclick="saveTheme()">Simpan Tampilan</button>
   </div>
 
   <div id="tabRules" class="tab-content">
-    <label>Isi Peraturan Dashboard</label>
-    <textarea id="setRules"></textarea>
+    <label>Isi Peraturan Dashboard</label><textarea id="setRules"></textarea>
     <button class="btn primary full" onclick="saveRules()">Simpan Peraturan</button>
   </div>
 
   <div id="tabDanger" class="tab-content">
-    <label>Ganti PIN Founder</label>
-    <input id="setNewPin" type="password" placeholder="PIN Baru (angka)"/>
+    <label>Ganti PIN Founder</label><input id="setNewPin" type="password" placeholder="PIN Baru (angka)"/>
     <button class="btn primary full" onclick="changePin()">Update PIN</button>
     <hr style="border-color:var(--border);margin:16px 0">
     <h3 style="font-size:14px;color:var(--fail)">Reset Total</h3>
-    <p style="font-size:12px;color:var(--text-dim);margin:8px 0">Hapus semua data produk, transaksi, log, chat. Tidak bisa dibatalkan.</p>
+    <p style="font-size:12px;color:var(--text-dim);margin:8px 0">Hapus semua data produk, transaksi, log, chat.</p>
     <button class="btn danger full" onclick="resetData()">🗑 RESET SEMUA DATA</button>
   </div>
 </div>
