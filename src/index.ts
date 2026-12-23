@@ -1,7 +1,14 @@
-name = "joy-karya-mandiri"
-main = "src/index.ts"
-compatibility_date = "2026-06-01"
+import { Hono } from "hono";
 
-[assets]
-directory = "./public"
-binding = "ASSETS"
+type Env = {
+  ASSETS: Fetcher;
+};
+
+const app = new Hono<{ Bindings: Env }>();
+
+// Serve semua static file dari folder public
+app.get("*", async (c) => {
+  return c.env.ASSETS.fetch(c.req.raw);
+});
+
+export default app;
