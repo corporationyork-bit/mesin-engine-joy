@@ -1,6 +1,7 @@
 name = "joy-corporation"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
 
 [assets]
 directory = "./public"
@@ -9,7 +10,6 @@ binding = "ASSETS"
 [vars]
 APP_NAME = "joy-corporation"
 SUPABASE_URL = "https://laukqlxtjvdtyftatoit.supabase.co"
-SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhdWtxbHh0anZkdHlmdGF0b2l0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzczMzMsImV4cCI6MjExMzUxMzMzM30.zJT71-kI-bIXLDD1bJx_d57bRYDUg11XzTRbpWJdrQg"
 
 [observability]
 enabled = true
