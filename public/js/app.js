@@ -1,4 +1,4 @@
-const SB_URL = "https://laukqlxtjvdtyftatoit.supabase.co";
+pconst SB_URL = "https://laukqlxtjvdtyftatoit.supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhdWtxbHh0anZkdHlmdGF0b2l0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzczMzMsImV4cCI6MjExMzUxMzMzM30.zJT71-kI-bIXLDD1bJx_d57bRYDUg11XzTRbpWJdrQg";
 const HDR = { apikey: SB_KEY, Authorization: "Bearer ", "Content-Type": "application/json" };
 const DEFAULT_PIN = "444033";
@@ -32,14 +32,14 @@ async function checkAuth() {
     const allowed = teamData[0].allowed_modules || [];
     if (!allowed.includes('products')) document.getElementById("produkSection").style.display = "none";
     loadAllData();
-    startRealtime(); // <--- MULAI DENGARKAN PERUBAHAN LIVE
+    startRealtime();
   } catch(e) { console.error(e); showLogin(); }
 }
 
 function showLogin() {
   document.getElementById("loginScreen").style.display = "flex";
   document.getElementById("dashboardContent").style.display = "none";
-  supabase.removeAllChannels(); // Matikan realtime saat logout
+  supabase.removeAllChannels();
 }
 
 async function doLogin() {
@@ -67,20 +67,19 @@ function doLogout() {
   location.reload();
 }
 
-// ============ REALTIME SUBSCRIPTIONS ============
+// ============ REALTIME ============
 function startRealtime() {
-  supabase.removeAllChannels(); // Bersihkan channel lama
-  
+  supabase.removeAllChannels();
   supabase
     .channel('joy-dashboard-live')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => loadAllData())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'submissions' }, () => loadAllData())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'director_chat' }, () => loadAllData())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'activity_logs' }, () => loadAllData())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'escalations' }, () => loadAllData())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'team' }, () => loadAllData())
     .subscribe((status) => {
-      if (status === 'SUBSCRIBED') {
-        console.log('✅ Realtime aktif. Dashboard akan update otomatis.');
-      }
+      if (status === 'SUBSCRIBED') console.log('✅ Realtime aktif.');
     });
 }
 
