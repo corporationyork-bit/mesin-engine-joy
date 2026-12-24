@@ -1,48 +1,171 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"/>
-<title>JOY CORPORATION</title>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>JOY CORPORATION — Otomatisasi Agency</title>
 <meta name="theme-color" content="#16181D"/>
 <style>
-:root{--bg:#16181D;--surface:#21252E;--surface2:#2A2F3A;--border:#2C313A;--text:#E8E2D6;--text-dim:#8A8F98;--accent:#C2924A;--pass:#6E8B74;--warn:#C2924A;--fail:#A45A52;--r:14px}
+:root{
+  --bg:#16181D;
+  --surface:#21252E;
+  --surface2:#2A2F3A;
+  --border:#2C313A;
+  --text:#E8E2D6;
+  --text-dim:#8A8F98;
+  --accent:#C2924A;
+  --pass:#6E8B74;
+  --warn:#C2924A;
+  --fail:#A45A52;
+  --r:14px;
+}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{overflow-x:hidden;touch-action:pan-y}
-body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.5;min-height:100vh}
-.header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.brand h1{font-size:16px;font-weight:700}.brand .sub{font-size:11px;color:var(--text-dim)}
-.header-right{display:flex;gap:12px;align-items:center}
-.status-badge{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pass);background:rgba(110,139,116,0.1);padding:4px 10px;border-radius:999px}
-.blink{width:8px;height:8px;background:var(--pass);border-radius:50%;animation:blink 1.5s infinite}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  line-height:1.5;
+  min-height:100vh;
+}
+.header{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:14px 18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:20;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:.3px}
+.brand .sub{font-size:11px;color:var(--text-dim)}
+.header-right{display:flex;gap:10px;align-items:center;position:relative;flex-wrap:wrap}
+.status-badge{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:11px;
+  color:var(--pass);
+  background:rgba(110,139,116,0.14);
+  padding:5px 10px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+.blink{
+  width:8px;
+  height:8px;
+  background:var(--pass);
+  border-radius:50%;
+  animation:blink 1.5s infinite;
+}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
-.icon-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}
-.bell-btn{background:var(--surface2);border:1px solid var(--border);border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;color:var(--text);font-size:18px}
-.badge-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;background:var(--accent);border-radius:50%}
-.avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#1a1408;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
-.notif-panel{position:absolute;top:68px;right:18px;width:320px;max-width:calc(100vw - 36px);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.icon-btn{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text);
+  width:36px;
+  height:36px;
+  border-radius:8px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-size:16px;
+}
+.bell-btn{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  width:40px;
+  height:40px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  position:relative;
+  color:var(--text);
+  font-size:18px;
+}
+.badge-dot{
+  position:absolute;
+  top:8px;
+  right:8px;
+  width:8px;
+  height:8px;
+  background:var(--accent);
+  border-radius:50%;
+}
+.avatar{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:var(--accent);
+  color:#1a1408;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-size:14px;
+  overflow:hidden;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.notif-panel{
+  position:fixed;
+  top:68px;
+  right:18px;
+  width:320px;
+  max-width:calc(100vw - 36px);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:14px;
+  z-index:40;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+}
 .notif-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .notif-header h3{font-size:14px}
 .text-btn{background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer}
 .notif-list{list-style:none;max-height:300px;overflow-y:auto}
 .notif-item{padding:10px;border-bottom:1px solid var(--border);font-size:13px}
+.notif-item:last-child{border-bottom:none}
 .notif-item .time{font-size:11px;color:var(--text-dim);margin-top:4px}
-.swipe-wrapper{position:relative;overflow:hidden}
+
+.swipe-wrapper{position:relative;overflow:hidden;width:100%}
 .swipe-container{display:flex;transition:transform 0.3s ease;will-change:transform}
-.swipe-page{min-width:100vw;padding:18px;max-width:1200px;margin:0 auto}
+.swipe-page{flex:0 0 100%;width:100%;padding:18px}
+.swipe-inner{max-width:1200px;margin:0 auto;display:grid;gap:14px}
+
 .swipe-dots{display:flex;justify-content:center;gap:8px;padding:10px}
-.swipe-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background 0.3s}
-.swipe-dot.active{background:var(--accent)}
+.swipe-dot{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--border);
+  border:none;
+  padding:0;
+  cursor:pointer;
+  transition:background 0.3s,transform 0.2s;
+}
+.swipe-dot.active{background:var(--accent);transform:scale(1.2)}
+
 .main{display:grid;gap:14px;grid-template-columns:2fr 1fr}
 @media(max-width:900px){.main{grid-template-columns:1fr}}
+
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px}
 .metric-label{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px}
 .metric-value{font-size:24px;font-weight:700;margin-top:6px}
 .metric-value.accent{color:var(--accent)}
+
 .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
 .section-head h2{font-size:15px;font-weight:600}
 .tag{font-size:11px;padding:4px 10px;border-radius:999px;background:var(--surface2);color:var(--text-dim)}
 .tag.warn{background:var(--warn);color:#1a1408}
+
 .list{list-style:none}
 .list li{padding:12px 0;border-bottom:1px solid var(--border);font-size:14px}
 .list li:last-child{border-bottom:none}
@@ -51,164 +174,412 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;lin
 .item-title{font-weight:600}
 .item-meta{font-size:12px;color:var(--text-dim);margin-top:4px}
 .item-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+
 .badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
 .badge.pass{background:var(--pass);color:#0e1210}
 .badge.warn{background:var(--warn);color:#1a1408}
-.badge.fail{background:var(--fail);color:#1a0d0c}
-.btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:8px;font-size:12px;cursor:pointer}
-.btn.primary{background:var(--accent);color:#1a1408;border-color:var(--accent)}
+.badge.fail{background:var(--fail);color:#fff}
+
+.btn{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:8px 14px;
+  border-radius:8px;
+  font-size:12px;
+  cursor:pointer;
+}
+.btn.primary{background:var(--accent);color:#1a1408;border-color:var(--accent);font-weight:600}
 .btn.danger{background:var(--fail);color:#fff;border-color:var(--fail)}
 .btn.full{width:100%;margin-top:10px}
-.rules-box{background:#1a1d24;padding:12px;border-radius:8px;font-size:13px;color:var(--text-dim);line-height:1.6;white-space:pre-wrap}
+
+.rules-box{
+  background:#1a1d24;
+  padding:12px;
+  border-radius:8px;
+  font-size:13px;
+  color:var(--text-dim);
+  line-height:1.6;
+  white-space:pre-wrap;
+}
 .rules-box strong{color:var(--text)}
+
 .progress-bar{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-top:8px}
 .progress-fill{height:100%;background:var(--accent);transition:width 0.3s}
+
 .chat-container{display:flex;flex-direction:column;height:400px}
 .chat-messages{flex:1;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column;gap:10px}
-.chat-bubble{max-width:80%;padding:10px 14px;border-radius:12px;font-size:13px;position:relative;word-break:break-word}
+.chat-bubble{
+  max-width:80%;
+  padding:10px 14px;
+  border-radius:12px;
+  font-size:13px;
+  position:relative;
+  word-break:break-word;
+}
 .chat-bubble.founder{align-self:flex-end;background:var(--accent);color:#1a1408;border-bottom-right-radius:4px}
 .chat-bubble.director{align-self:flex-start;background:var(--surface2);color:var(--text);border-bottom-left-radius:4px}
-.chat-bubble .time{font-size:10px;opacity:0.7;margin-top:4px;display:block}
+.chat-bubble .time{font-size:10px;opacity:0.75;margin-top:4px;display:block}
 .chat-input-area{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
-.chat-input{flex:1;background:#1a1d24;border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;font-size:13px}
-.footer{padding:18px;text-align:center;font-size:12px;color:var(--text-dim)}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.chat-input{
+  flex:1;
+  background:#1a1d24;
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:10px;
+  border-radius:8px;
+  font-size:13px;
+}
+
+.footer{padding:18px;text-align:center;font-size:12px;color:var(--text-dim);display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.72);
+  z-index:100;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
 .modal-overlay.active{display:flex}
-.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);width:100%;max-width:500px;max-height:90vh;overflow-y:auto;padding:20px}
+.modal{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  width:100%;
+  max-width:500px;
+  max-height:90vh;
+  overflow-y:auto;
+  padding:20px;
+}
 .modal h2{margin-bottom:16px;font-size:16px}
-.modal label{font-size:12px;color:var(--text-dim);display:block;margin:12px 0 6px}
-.modal input,.modal select,.modal textarea{width:100%;background:#1a1d24;border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;font-size:13px}
+.modal label,.login-card label{
+  font-size:12px;
+  color:var(--text-dim);
+  display:block;
+  margin:12px 0 6px;
+}
+.modal input,.modal select,.modal textarea,.login-card input{
+  width:100%;
+  background:#1a1d24;
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:10px;
+  border-radius:8px;
+  font-size:13px;
+}
 .modal textarea{min-height:100px;resize:vertical}
+
 .tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:8px;overflow-x:auto}
 .tab{background:none;border:none;color:var(--text-dim);padding:6px 12px;cursor:pointer;font-size:12px;border-radius:6px;white-space:nowrap}
 .tab.active{background:var(--surface2);color:var(--accent)}
 .tab-content{display:none}
 .tab-content.active{display:block}
-.team-item{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#1a1d24;border-radius:8px;margin-bottom:8px;font-size:13px}
-.module-check{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+
+.team-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px;
+  background:#1a1d24;
+  border-radius:8px;
+  margin-bottom:8px;
+  font-size:13px;
+}
+.module-check{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .module-check label{font-size:11px;display:flex;align-items:center;gap:4px;margin:0;cursor:pointer}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border);color:var(--text);padding:12px 18px;border-radius:10px;font-size:13px;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:90vw;text-align:center;opacity:0;transition:opacity 0.3s;pointer-events:none}
+
+.login-screen{
+  position:fixed;
+  inset:0;
+  background:var(--bg);
+  background-size:cover;
+  background-position:center;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.login-card{width:100%;max-width:400px}
+
+.toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:12px 18px;
+  border-radius:10px;
+  font-size:13px;
+  z-index:200;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+  max-width:90vw;
+  text-align:center;
+  opacity:0;
+  transition:opacity 0.3s;
+  pointer-events:none;
+}
 .toast.show{opacity:1}
-.toast.err{border-color:var(--fail);color:var(--fail)}
-.toast.ok{border-color:var(--pass);color:var(--pass)}
+.toast.err{border-color:var(--fail);background:#2b1b1a;color:#f3d6d3}
+.toast.ok{border-color:var(--pass);background:#1b261e;color:#d6eadb}
 </style>
 </head>
 <body>
 
-<div id="loginScreen" style="position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px">
-  <div class="card" style="width:100%;max-width:400px">
-    <h2 style="margin-bottom:20px">🔐 Login JOY Corporation</h2>
-    <label>Email</label><input id="loginEmail" type="email" placeholder="email@kamu.com"/>
-    <label>Password</label><input id="loginPass" type="password" placeholder="••••••••"/>
-    <button class="btn primary full" onclick="doLogin()">Masuk</button>
-    <div id="loginErr" style="color:var(--fail);font-size:12px;margin-top:10px;min-height:16px"></div>
-    <p style="font-size:11px;color:var(--text-dim);margin-top:20px">Hanya anggota tim yang terdaftar yang bisa masuk.</p>
+<div id="loginScreen" class="login-screen">
+  <div class="card login-card">
+    <h2 style="margin-bottom:14px">🔐 Login JOY Corporation</h2>
+    <p style="font-size:12px;color:var(--text-dim);margin-bottom:14px">Portal otomatisasi agency 24/7. Hanya tim terdaftar yang dapat masuk.</p>
+    <label for="loginEmail">Email</label>
+    <input id="loginEmail" type="email" autocomplete="email" placeholder="email@kamu.com"/>
+    <label for="loginPass">Password</label>
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••"/>
+    <button type="button" class="btn primary full" onclick="doLogin()">Masuk</button>
+    <div id="loginErr" role="alert" style="color:#f3d6d3;font-size:12px;margin-top:10px;min-height:16px"></div>
   </div>
 </div>
 
 <div id="dashboardContent" style="display:none">
-<header class="header">
-<div class="brand"><div><h1>JOY CORPORATION</h1><p class="sub">Kantor Digital Produk Digital</p></div></div>
-<div class="header-right">
-<div class="status-badge"><div class="blink"></div> 24/7 AKTIF</div>
-<button class="icon-btn" id="btnSettings" title="Pengaturan">⚙️</button>
-<button class="bell-btn" id="bellBtn"><span>🔔</span><span class="badge-dot" id="bellDot" hidden></span></button>
-<div class="avatar" id="userAvatar">U</div>
-<button class="btn danger" onclick="doLogout()" style="margin-left:8px">Keluar</button>
-</div>
-</header>
-
-<div class="notif-panel" id="notifPanel" hidden>
-<div class="notif-header"><h3>Notifikasi</h3><button class="text-btn" id="markAllRead">Tandai sudah dibaca</button></div>
-<ul class="notif-list" id="notifList"></ul>
-</div>
-
-<div class="swipe-wrapper" id="swipeWrapper">
-<div class="swipe-container" id="swipeContainer">
-  <div class="swipe-page">
-    <section class="metrics" style="grid-column: 1 / -1;">
-      <div class="card metric"><div class="metric-label">Saldo Bulan Ini</div><div class="metric-value" id="mSaldo">Rp 0</div></div>
-      <div class="card metric"><div class="metric-label">Produk Live</div><div class="metric-value" id="mProduk">0</div></div>
-      <div class="card metric"><div class="metric-label">Target Harian</div><div class="metric-value accent" id="mTarget">0/3</div></div>
-      <div class="card metric"><div class="metric-label">🔍 Antrian QC</div><div class="metric-value" id="mQC">0</div><div class="item-meta" id="tagQC">menunggu dicek</div></div>
-    </section>
-    <section class="card" style="grid-column: 1 / -1; border-left: 4px solid var(--accent);">
-      <div class="section-head"><h2>🎩 Meja Direktur (Eskalasi)</h2><span class="tag warn" id="tagEskalasi">0 butuh keputusan</span></div>
-      <ul class="list" id="listEskalasi"><li class="empty">Tidak ada keputusan mendesak.</li></ul>
-    </section>
-    <div class="main">
-      <div style="display:grid;gap:14px">
-        <section class="card"><div class="section-head"><h2>📊 Progres Produksi</h2><span class="tag" id="tagProgres">0%</span></div><div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div><div class="item-meta" style="margin-top:8px">Target: 3-5 produk berbeda per hari.</div></section>
-        <section class="card"><div class="section-head"><h2>📜 Peraturan Kantor</h2></div><div class="rules-box" id="displayRules">Memuat...</div></section>
-        <section class="card"><div class="section-head"><h2>💵 Dana Masuk (Menunggu)</h2><span class="tag warn" id="tagDana">0</span></div><ul class="list" id="listDana"><li class="empty">Tidak ada dana menunggu.</li></ul></section>
-        <section class="card" id="produkSection"><div class="section-head"><h2>📦 Manajemen Produk</h2><span class="tag" id="tagProduk">0</span></div><ul class="list" id="listProduk"><li class="empty">Memuat...</li></ul></section>
+  <header class="header">
+    <div class="brand">
+      <h1>JOY CORPORATION</h1>
+      <p class="sub">Kantor Digital Produk Digital · Otomatisasi</p>
+    </div>
+    <div class="header-right">
+      <div class="status-badge" title="Pipeline otomatis berjalan terus-menerus">
+        <span class="blink"></span>
+        <span>AUTO 24/7 AKTIF</span>
+        <span id="lastSync" style="opacity:.8">· sync --:--</span>
       </div>
-      <div style="display:grid;gap:14px">
-        <section class="card"><div class="section-head"><h2>🤖 Chat Direktur</h2><button class="text-btn" onclick="clearChat()">Hapus</button></div><div class="chat-container"><div class="chat-messages" id="chatMessages"></div><div class="chat-input-area"><input type="file" id="chatFile" hidden onchange="sendChatFile()"><button class="icon-btn" onclick="document.getElementById('chatFile').click()">📎</button><button class="icon-btn" id="btnVoice" onclick="toggleVoice()">🎤</button><input type="text" class="chat-input" id="chatInput" placeholder="Tanya Direktur..." onkeypress="if(event.key==='Enter')sendChat()"><button class="icon-btn" onclick="sendChat()">➤</button></div></div></section>
-        <section class="card"><div class="section-head"><h2>📝 Log Aktivitas</h2><button class="text-btn" onclick="clearLogs()">Hapus</button></div><ul class="list" id="listLog"><li class="empty">Memuat...</li></ul></section>
+      <button type="button" class="icon-btn" id="btnSettings" title="Pengaturan" aria-label="Pengaturan">⚙️</button>
+      <button type="button" class="bell-btn" id="bellBtn" aria-label="Notifikasi">
+        <span>🔔</span>
+        <span class="badge-dot" id="bellDot" hidden></span>
+      </button>
+      <div class="avatar" id="userAvatar">U</div>
+      <button type="button" class="btn danger" onclick="doLogout()">Keluar</button>
+    </div>
+  </header>
+
+  <div class="notif-panel" id="notifPanel" hidden>
+    <div class="notif-header">
+      <h3>Notifikasi Otomatisasi</h3>
+      <button type="button" class="text-btn" id="markAllRead">Tandai sudah dibaca</button>
+    </div>
+    <ul class="notif-list" id="notifList"></ul>
+  </div>
+
+  <div class="swipe-wrapper" id="swipeWrapper">
+    <div class="swipe-container" id="swipeContainer">
+      <div class="swipe-page" data-page="0">
+        <div class="swipe-inner">
+          <section class="metrics" aria-label="Ringkasan Metrik">
+            <div class="card metric">
+              <div class="metric-label">Saldo Bulan Ini</div>
+              <div class="metric-value" id="mSaldo">Rp 0</div>
+            </div>
+            <div class="card metric">
+              <div class="metric-label">Produk Live</div>
+              <div class="metric-value" id="mProduk">0</div>
+            </div>
+            <div class="card metric">
+              <div class="metric-label">Target Harian</div>
+              <div class="metric-value accent" id="mTarget">0/3</div>
+            </div>
+            <div class="card metric">
+              <div class="metric-label">🔍 Antrian QC</div>
+              <div class="metric-value" id="mQC">0</div>
+              <div class="item-meta" id="tagQC">menunggu dicek</div>
+            </div>
+          </section>
+
+          <section class="card" style="border-left:4px solid var(--accent)">
+            <div class="section-head">
+              <h2>🎩 Meja Direktur (Eskalasi)</h2>
+              <span class="tag warn" id="tagEskalasi">0 butuh keputusan</span>
+            </div>
+            <ul class="list" id="listEskalasi"><li class="empty">Tidak ada keputusan mendesak.</li></ul>
+          </section>
+
+          <div class="main">
+            <div style="display:grid;gap:14px">
+              <section class="card">
+                <div class="section-head">
+                  <h2>📊 Progres Produksi Otomatis</h2>
+                  <span class="tag" id="tagProgres">0%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+                <div class="item-meta" style="margin-top:8px">Target: 3-5 produk berbeda per hari.</div>
+              </section>
+
+              <section class="card">
+                <div class="section-head"><h2>📜 Peraturan Kantor</h2></div>
+                <div class="rules-box" id="displayRules">Memuat...</div>
+              </section>
+
+              <section class="card">
+                <div class="section-head">
+                  <h2>💵 Dana Masuk (Menunggu)</h2>
+                  <span class="tag warn" id="tagDana">0</span>
+                </div>
+                <ul class="list" id="listDana"><li class="empty">Tidak ada dana menunggu.</li></ul>
+              </section>
+
+              <section class="card" id="produkSection">
+                <div class="section-head">
+                  <h2>📦 Manajemen Produk</h2>
+                  <span class="tag" id="tagProduk">0</span>
+                </div>
+                <ul class="list" id="listProduk"><li class="empty">Memuat...</li></ul>
+              </section>
+            </div>
+
+            <div style="display:grid;gap:14px">
+              <section class="card">
+                <div class="section-head">
+                  <h2>🤖 Chat Direktur</h2>
+                  <button type="button" class="text-btn" onclick="clearChat()">Hapus</button>
+                </div>
+                <div class="chat-container">
+                  <div class="chat-messages" id="chatMessages"></div>
+                  <div class="chat-input-area">
+                    <input type="file" id="chatFile" hidden onchange="sendChatFile()"/>
+                    <button type="button" class="icon-btn" aria-label="Lampirkan file" onclick="document.getElementById('chatFile').click()">📎</button>
+                    <button type="button" class="icon-btn" id="btnVoice" aria-label="Input suara" onclick="toggleVoice()">🎤</button>
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Tanya Direktur..." onkeypress="if(event.key==='Enter')sendChat()"/>
+                    <button type="button" class="icon-btn" aria-label="Kirim pesan" onclick="sendChat()">➤</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="section-head">
+                  <h2>📝 Log Aktivitas</h2>
+                  <button type="button" class="text-btn" onclick="clearLogs()">Hapus</button>
+                </div>
+                <ul class="list" id="listLog"><li class="empty">Memuat...</li></ul>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="swipe-page" data-page="1">
+        <div class="swipe-inner">
+          <section class="card">
+            <div class="section-head"><h2>🏢 Divisi & Agency</h2></div>
+            <div id="divisiList"></div>
+          </section>
+        </div>
       </div>
     </div>
   </div>
-  <div class="swipe-page"><section class="card"><div class="section-head"><h2>🏢 Divisi & Agency</h2></div><div id="divisiList"></div></section></div>
-</div>
+
+  <div class="swipe-dots" id="swipeDots" role="tablist" aria-label="Halaman dashboard">
+    <button type="button" class="swipe-dot active" data-page="0" aria-label="Dashboard utama"></button>
+    <button type="button" class="swipe-dot" data-page="1" aria-label="Divisi dan Agency"></button>
+  </div>
+
+  <footer class="footer">
+    <span>© JOY CORPORATION</span>
+    <span>Founder: Ade Kurnia Sandy</span>
+  </footer>
 </div>
 
-<div class="swipe-dots" id="swipeDots"><div class="swipe-dot active"></div><div class="swipe-dot"></div></div>
-<footer class="footer"><span>© JOY CORPORATION</span><span class="dim">Founder: Ade Kurnia Sandy</span></footer>
+<div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal">
+    <div class="section-head">
+      <h2 id="settingsTitle">⚙️ Pengaturan Founder</h2>
+      <button type="button" class="text-btn" onclick="closeSettings()">Tutup</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="tabTeam" aria-selected="true" onclick="switchTab('tabTeam')">Tim & Akses</button>
+      <button type="button" class="tab" data-tab="tabBuatAkun" aria-selected="false" onclick="switchTab('tabBuatAkun')">➕ Buat Akun</button>
+      <button type="button" class="tab" data-tab="tabTheme" aria-selected="false" onclick="switchTab('tabTheme')">Tampilan</button>
+      <button type="button" class="tab" data-tab="tabRules" aria-selected="false" onclick="switchTab('tabRules')">Peraturan</button>
+      <button type="button" class="tab" data-tab="tabDanger" aria-selected="false" onclick="switchTab('tabDanger')">Zona Bahaya</button>
+    </div>
+
+    <div id="tabTeam" class="tab-content active">
+      <h3 style="font-size:14px;margin-bottom:10px">Tambah Akun Manual (via UUID)</h3>
+      <label for="newTeamEmail">Email User</label>
+      <input id="newTeamEmail" type="email" placeholder="email@domain.com"/>
+      <label for="newTeamRole">Role</label>
+      <select id="newTeamRole">
+        <option value="viewer">Viewer</option>
+        <option value="team">Team</option>
+      </select>
+      <label>Modul</label>
+      <div class="module-check">
+        <label><input type="checkbox" value="dashboard" checked> Dashboard</label>
+        <label><input type="checkbox" value="chat" checked> Chat</label>
+        <label><input type="checkbox" value="log" checked> Log</label>
+        <label><input type="checkbox" value="products"> Produk</label>
+      </div>
+      <button type="button" class="btn primary full" onclick="addTeamMember()">+ Tambah via UUID</button>
+      <hr style="border-color:var(--border);margin:16px 0">
+      <h3 style="font-size:14px;margin-bottom:10px">Daftar Tim</h3>
+      <div id="teamList"></div>
+    </div>
+
+    <div id="tabBuatAkun" class="tab-content">
+      <h3 style="font-size:14px;margin-bottom:10px">Buat Akun Baru</h3>
+      <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Akun langsung aktif. Hanya Founder yang bisa membuat.</p>
+      <label for="newAccEmail">Email</label>
+      <input id="newAccEmail" type="email" placeholder="nama@joy.id"/>
+      <label for="newAccPass">Password (min 6 karakter)</label>
+      <input id="newAccPass" type="password" placeholder="••••••••"/>
+      <label for="newAccRole">Role</label>
+      <select id="newAccRole">
+        <option value="viewer">Viewer — Hanya lihat</option>
+        <option value="team">Team — Bantu operasional</option>
+        <option value="founder">Founder — Akses penuh</option>
+      </select>
+      <label>Modul yang boleh diakses</label>
+      <div class="module-check">
+        <label><input type="checkbox" value="dashboard" checked> Dashboard</label>
+        <label><input type="checkbox" value="chat" checked> Chat</label>
+        <label><input type="checkbox" value="log" checked> Log</label>
+        <label><input type="checkbox" value="products"> Produk</label>
+      </div>
+      <button type="button" class="btn primary full" onclick="createAccount()">🔐 Buat Akun</button>
+      <div id="createAccMsg" style="margin-top:10px;font-size:12px;min-height:16px"></div>
+      <hr style="border-color:var(--border);margin:16px 0">
+      <h3 style="font-size:14px;margin-bottom:10px">Kelola Akun yang Ada</h3>
+      <div id="accountList"></div>
+    </div>
+
+    <div id="tabTheme" class="tab-content">
+      <label for="setAccent">Warna Aksen (Hex)</label>
+      <input id="setAccent" type="color" style="height:40px;padding:2px"/>
+      <label for="setLoginBg">URL Background Login</label>
+      <input id="setLoginBg" type="url" placeholder="https://..."/>
+      <label for="setLogo">URL Logo/Avatar</label>
+      <input id="setLogo" type="url" placeholder="https://..."/>
+      <button type="button" class="btn primary full" onclick="saveTheme()">Simpan Tampilan</button>
+    </div>
+
+    <div id="tabRules" class="tab-content">
+      <label for="setRules">Isi Peraturan Dashboard</label>
+      <textarea id="setRules"></textarea>
+      <button type="button" class="btn primary full" onclick="saveRules()">Simpan Peraturan</button>
+    </div>
+
+    <div id="tabDanger" class="tab-content">
+      <h3 style="font-size:14px;color:#f3d6d3">Reset Total</h3>
+      <p style="font-size:12px;color:var(--text-dim);margin:8px 0">Hapus semua data produk, transaksi, log, chat. Tidak bisa dibatalkan.</p>
+      <button type="button" class="btn danger full" onclick="resetData()">🗑 RESET SEMUA DATA</button>
+    </div>
+  </div>
 </div>
 
-<div class="modal-overlay" id="settingsModal">
-<div class="modal">
-  <div class="section-head"><h2>⚙️ Pengaturan Founder</h2><button class="text-btn" onclick="closeSettings()">Tutup</button></div>
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('tabTeam')">Tim & Akses</button>
-    <button class="tab" onclick="switchTab('tabBuatAkun')">➕ Buat Akun</button>
-    <button class="tab" onclick="switchTab('tabTheme')">Tampilan</button>
-    <button class="tab" onclick="switchTab('tabRules')">Peraturan</button>
-    <button class="tab" onclick="switchTab('tabDanger')">Zona Bahaya</button>
-  </div>
-  <div id="tabTeam" class="tab-content active">
-    <h3 style="font-size:14px;margin-bottom:10px">Tambah Akun Manual (via UUID)</h3>
-    <label>Email User</label><input id="newTeamEmail" placeholder="email@domain.com"/>
-    <label>Role</label><select id="newTeamRole"><option value="viewer">Viewer</option><option value="team">Team</option></select>
-    <label>Modul</label>
-    <div class="module-check"><label><input type="checkbox" value="dashboard" checked> Dashboard</label><label><input type="checkbox" value="chat" checked> Chat</label><label><input type="checkbox" value="log" checked> Log</label><label><input type="checkbox" value="products"> Produk</label></div>
-    <button class="btn primary full" onclick="addTeamMember()">+ Tambah via UUID</button>
-    <hr style="border-color:var(--border);margin:16px 0">
-    <h3 style="font-size:14px;margin-bottom:10px">Daftar Tim</h3><div id="teamList"></div>
-  </div>
-  <div id="tabBuatAkun" class="tab-content">
-    <h3 style="font-size:14px;margin-bottom:10px">Buat Akun Baru</h3>
-    <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Akun langsung aktif. Hanya Founder yang bisa membuat.</p>
-    <label>Email</label><input id="newAccEmail" type="email" placeholder="nama@joy.id"/>
-    <label>Password (min 6 karakter)</label><input id="newAccPass" type="password" placeholder="••••••••"/>
-    <label>Role</label><select id="newAccRole"><option value="viewer">Viewer — Hanya lihat</option><option value="team">Team — Bantu operasional</option><option value="founder">Founder — Akses penuh</option></select>
-    <label>Modul yang boleh diakses</label>
-    <div class="module-check"><label><input type="checkbox" value="dashboard" checked> Dashboard</label><label><input type="checkbox" value="chat" checked> Chat</label><label><input type="checkbox" value="log" checked> Log</label><label><input type="checkbox" value="products"> Produk</label></div>
-    <button class="btn primary full" onclick="createAccount()">🔐 Buat Akun</button>
-    <div id="createAccMsg" style="margin-top:10px;font-size:12px;min-height:16px"></div>
-    <hr style="border-color:var(--border);margin:16px 0">
-    <h3 style="font-size:14px;margin-bottom:10px">Kelola Akun yang Ada</h3><div id="accountList"></div>
-  </div>
-  <div id="tabTheme" class="tab-content">
-    <label>Warna Aksen (Hex)</label><input id="setAccent" type="color" style="height:40px;padding:2px"/>
-    <label>URL Background Login</label><input id="setLoginBg" placeholder="https://..."/>
-    <label>URL Logo/Avatar</label><input id="setLogo" placeholder="https://..."/>
-    <button class="btn primary full" onclick="saveTheme()">Simpan Tampilan</button>
-  </div>
-  <div id="tabRules" class="tab-content">
-    <label>Isi Peraturan Dashboard</label><textarea id="setRules"></textarea>
-    <button class="btn primary full" onclick="saveRules()">Simpan Peraturan</button>
-  </div>
-  <div id="tabDanger" class="tab-content">
-    <h3 style="font-size:14px;color:var(--fail)">Reset Total</h3>
-    <p style="font-size:12px;color:var(--text-dim);margin:8px 0">Hapus semua data produk, transaksi, log, chat. Tidak bisa dibatalkan.</p>
-    <button class="btn danger full" onclick="resetData()">🗑 RESET SEMUA DATA</button>
-  </div>
-</div>
-</div>
-
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="public/js/app.js"></script>
 </body>
 </html>
