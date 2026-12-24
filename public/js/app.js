@@ -167,10 +167,14 @@ function startPoll() {
 async function safeJson(url) {
   try {
     const r = await fetch(url, { headers: authHeaders() });
-    if (!r.ok) return [];
+    if (!r.ok) {
+      console.error("Gagal ambil data:", url, r.status, await r.text());
+      return [];
+    }
     const data = await r.json();
     return Array.isArray(data) ? data : [];
   } catch (e) {
+    console.error("Error fetch:", url, e);
     return [];
   }
 }
@@ -295,6 +299,7 @@ function renderLog() {
 
 function renderChat() {
   const b = document.getElementById("chatMessages");
+  if (!b) return;
   b.innerHTML = DATA.chats.map((c) => {
     const sender = c.sender === "founder" ? "founder" : "director";
     const fileLink = c.file_url && /^https?:\/\//i.test(c.file_url)
