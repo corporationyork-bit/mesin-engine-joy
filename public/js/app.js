@@ -22,6 +22,7 @@ let POLL = null;
 let toastTimer = null;
 let recognition = null;
 let currentPage = 0;
+let isSendingChat = false;
 const totalPages = 2;
 
 const fmt = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
@@ -42,6 +43,11 @@ const esc = (v) => String(v ?? "")
   .replace(/"/g, "&quot;")
   .replace(/'/g, "&#39;");
 const isLive = (s) => String(s || "").toUpperCase() === "LIVE";
+const makeIdempotencyKey = () => (
+  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `joy_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+);
 
 function toast(msg, type = "") {
   const t = document.getElementById("toast");
@@ -154,7 +160,7 @@ function doLogout() {
 function startPoll() {
   if (POLL) clearInterval(POLL);
   POLL = setInterval(() => {
-    if (USER_ROLE && getToken()) loadAllData();
+    if (USER_ROLE && getToken() && !isSendingChat) loadAllData();
   }, 15000);
 }
 
@@ -485,27 +491,35 @@ async function resetData() {
   } catch (e) { toast("Gagal: " + e.message, "err"); }
 }
 
+async function invokeDirectorChat(payload) {
+  const r = await fetch(FN_CHAT, {
+    method: "POST",
+    headers: { apikey: SB_KEY, Authorization: "Bearer " + getToken(), "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+  return data;
+}
+
 async function sendChat() {
   const i = document.getElementById("chatInput");
   const m = i.value.trim();
-  if (!m) return;
+  if (!m || isSendingChat) return;
+  isSendingChat = true;
+  i.disabled = true;
+  const idempotencyKey = makeIdempotencyKey();
   try {
-    await fetch(`${SB_URL}/rest/v1/director_chat`, { method: "POST", headers: authHeaders(), body: JSON.stringify({ sender: "founder", message: m }) });
+    await invokeDirectorChat({ message: m, idempotency_key: idempotencyKey });
     i.value = "";
     await loadAllData();
-    let reply = "Maaf, sistem gangguan.";
-    try {
-      const r = await fetch(FN_CHAT, {
-        method: "POST",
-        headers: { apikey: SB_KEY, Authorization: "Bearer " + getToken(), "Content-Type": "application/json" },
-        body: JSON.stringify({ message: m })
-      });
-      const d = await r.json();
-      reply = d.reply || reply;
-    } catch (e) { console.error("Function error:", e); }
-    await fetch(`${SB_URL}/rest/v1/director_chat`, { method: "POST", headers: authHeaders(), body: JSON.stringify({ sender: "director", message: reply }) });
-    await loadAllData();
-  } catch (e) { toast("Gagal kirim: " + e.message, "err"); }
+  } catch (e) {
+    toast("Gagal kirim: " + e.message, "err");
+  } finally {
+    isSendingChat = false;
+    i.disabled = false;
+    i.focus();
+  }
 }
 
 async function clearChat() {
@@ -560,9 +574,11 @@ async function handleEskalasi(id) {
 async function sendChatFile() {
   const input = document.getElementById("chatFile");
   const f = input.files?.[0];
-  if (!f) return;
+  if (!f || isSendingChat) return;
+  isSendingChat = true;
   const cleanName = f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const objectPath = `${Date.now()}_${cleanName}`;
+  const idempotencyKey = makeIdempotencyKey();
   try {
     const r = await fetch(`${SB_URL}/storage/v1/object/chat_files/${objectPath}`, {
       method: "POST",
@@ -571,15 +587,20 @@ async function sendChatFile() {
     });
     if (!r.ok) throw new Error("Upload gagal: " + r.status);
     const url = `${SB_URL}/storage/v1/object/public/chat_files/${objectPath}`;
-    await fetch(`${SB_URL}/rest/v1/director_chat`, {
-      method: "POST",
-      headers: authHeaders(),
-      body: JSON.stringify({ sender: "founder", message: "File terkirim", file_url: url, file_name: f.name })
+    await invokeDirectorChat({
+      message: "File terkirim",
+      file_url: url,
+      file_name: f.name,
+      idempotency_key: idempotencyKey
     });
     input.value = "";
     toast("File terkirim.", "ok");
     await loadAllData();
-  } catch (e) { toast("Gagal: " + e.message, "err"); }
+  } catch (e) {
+    toast("Gagal: " + e.message, "err");
+  } finally {
+    isSendingChat = false;
+  }
 }
 
 function toggleVoice() {
