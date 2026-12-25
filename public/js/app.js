@@ -1,6 +1,6 @@
 const SB_URL = "https://laukqlxtjvdtyftatoit.supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhdWtxbHh0anZkdHlmdGF0b2l0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzczMzMsImV4cCI6MjExMzUxMzMzM30.zJT71-kI-bIXLDD1bJx_d57bRYDUg11XzTRbpWJdrQg";
-const FN_CHAT = "https://laukqlxtjvdtyftatoit.functions.supabase.co/director-chat";
+const FN_CHAT = `${SB_URL}/functions/v1/director-chat`;
 const AUTH_HDR = { apikey: SB_KEY, "Content-Type": "application/json" };
 
 let DATA = {
