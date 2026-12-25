@@ -31,3 +31,12 @@ npm run deploy        # push ke Cloudflare Workers
 - [x] Tahap 1 — fondasi repo siap GitHub
 - [ ] Tahap 2 — Supabase (migrations + query)
 - [ ] Tahap 3 — checkout hybrid + dashboard interaktif
+
+## Monetisasi
+Toko menjual produk yang berstatus `live`. Checkout menerima Mandiri dan PayPal, lalu membuat transaksi `pending`.
+
+1. Jalankan migration: `supabase db push`.
+2. Ubah rekening dan nama penerima Mandiri di `public/js/checkout.js`.
+3. Ubah URL PayPal di `public/js/checkout.js`.
+4. Pastikan produk memiliki `status=live`, `price`, dan `name/title`.
+5. Founder atau tim memeriksa bukti/referensi lalu mengubah status pesanan menjadi `verified`.

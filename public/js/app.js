@@ -274,7 +274,12 @@ function renderDanaMasuk() {
   const l = document.getElementById("listDana");
   document.getElementById("tagDana").textContent = String(DATA.pendingTx.length);
   l.innerHTML = DATA.pendingTx.length
-    ? DATA.pendingTx.map((t) => `<li><div class="item-head"><span class="item-title">${esc(t.products?.name || "Produk")} — ${esc(fmt(t.amount))}</span></div><div class="item-actions"><button type="button" class="btn primary" onclick="confirmDana('${esc(t.id)}')">Konfirmasi</button></div></li>`).join("")
+    ? DATA.pendingTx.map((t) => {
+        const proof = t.proof_url ? `<button type="button" class="btn" onclick="bukaBukti('${esc(t.proof_url)}')">Lihat bukti</button>` : "";
+        const reference = t.payment_reference ? `<span class="item-meta">Referensi: ${esc(t.payment_reference)}</span>` : "";
+        const email = t.buyer_email ? `<span class="item-meta">${esc(t.buyer_email)}</span>` : "";
+        return `<li><div class="item-head"><span class="item-title">${esc(t.products?.name || t.order_reference || "Produk")} — ${esc(fmt(t.amount))}</span></div>${email}${reference}<div class="item-actions">${proof}<button type="button" class="btn primary" onclick="confirmDana('${esc(t.id)}')">Konfirmasi</button></div></li>`;
+      }).join("")
     : '<li class="empty">Tidak ada dana menunggu.</li>';
 }
 
@@ -553,6 +558,30 @@ async function confirmDana(id) {
     if (!r.ok) throw new Error("HTTP " + r.status);
     toast("Dana dicatat.", "ok");
     await loadAllData();
+  } catch (e) { toast("Gagal: " + e.message, "err"); }
+}
+
+async function bukaBukti(path) {
+  try {
+    if (/^https?:\/\//i.test(path)) {
+      window.open(path, "_blank", "noopener,noreferrer");
+      return;
+    }
+    const slash = path.indexOf("/");
+    if (slash < 1) throw new Error("Path bukti tidak valid.");
+    const bucket = path.slice(0, slash);
+    const objectPath = path.slice(slash + 1);
+    const encodedPath = objectPath.split("/").map(encodeURIComponent).join("/");
+    const r = await fetch(`${SB_URL}/storage/v1/object/sign/${encodeURIComponent(bucket)}/${encodedPath}`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({ expiresIn: 300 })
+    });
+    if (!r.ok) throw new Error("Gagal membuka bukti.");
+    const data = await r.json();
+    const signed = data?.signedURL || data?.signedUrl;
+    if (!signed) throw new Error("Link bukti tidak tersedia.");
+    window.open(`${SB_URL}${signed.startsWith("/") ? "" : "/"}${signed}`, "_blank", "noopener,noreferrer");
   } catch (e) { toast("Gagal: " + e.message, "err"); }
 }
 
