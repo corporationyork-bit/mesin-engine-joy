@@ -40,3 +40,14 @@ Toko menjual produk yang berstatus `live`. Checkout menerima Mandiri dan PayPal,
 3. Ubah URL PayPal di `public/js/checkout.js`.
 4. Pastikan produk memiliki `status=live`, `price`, dan `name/title`.
 5. Founder atau tim memeriksa bukti/referensi lalu mengubah status pesanan menjadi `verified`.
+
+## Produksi harian Gemini
+Cloudflare Worker membuat 3 draft PDF dan cover SVG setiap hari pukul 09.00 WIB. Draft disimpan privat dan masuk ke antrean `SUBMITTED`; produk tidak otomatis dipublikasikan sebelum QC Founder.
+
+1. Jalankan migration `20261225010000_daily_product_production.sql` di Supabase SQL Editor.
+2. Atur secret Worker tanpa membagikannya di chat:
+   `npx wrangler secret put GEMINI_API_KEY`
+   `npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY`
+3. Deploy Worker: `npm run deploy`.
+
+Jika generator gagal, status dan penyebabnya dicatat di tabel `production_runs` dan log aktivitas. Google Gemini API dapat menimbulkan biaya sesuai pemakaian dan kuota akun.

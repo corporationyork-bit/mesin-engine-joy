@@ -13,7 +13,7 @@ APP_NAME = "joy-corporation"
 SUPABASE_URL = "https://laukqlxtjvdtyftatoit.supabase.co"
 
 [triggers]
-crons = ["*/15 * * * *"]
+crons = ["*/15 * * * *", "0 2 * * *"]
 
 [observability]
 enabled = true

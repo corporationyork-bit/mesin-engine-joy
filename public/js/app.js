@@ -289,8 +289,13 @@ function renderProduk() {
   l.innerHTML = DATA.products.length
     ? DATA.products.map((p) => {
         const status = String(p.status || "DRAFT").toUpperCase();
-        const safeUrl = /^https?:\/\//i.test(p.pdf_url || "") ? p.pdf_url : "#";
-        return `<li><div class="item-head"><span class="item-title">${esc(p.title)}</span><span class="badge ${status === "LIVE" ? "pass" : "warn"}">${esc(status)}</span></div><div class="item-actions"><a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn primary">⬇</a>${USER_ROLE === "founder" ? `<button type="button" class="btn danger" onclick="hapusProduk('${esc(p.id)}','${esc(p.title)}')">🗑</button>` : ""}</div></li>`;
+        const pdf = p.pdf_url || "";
+        const download = /^https?:\/\//i.test(pdf)
+          ? `<a href="${esc(pdf)}" target="_blank" rel="noopener noreferrer" class="btn primary">⬇</a>`
+          : pdf
+            ? `<button type="button" class="btn primary" data-path="${esc(pdf)}" onclick="bukaBukti(this.dataset.path)">⬇</button>`
+            : "";
+        return `<li><div class="item-head"><span class="item-title">${esc(p.title)}</span><span class="badge ${status === "LIVE" ? "pass" : "warn"}">${esc(status)}</span></div><div class="item-actions">${download}${USER_ROLE === "founder" ? `<button type="button" class="btn danger" onclick="hapusProduk('${esc(p.id)}','${esc(p.title)}')">🗑</button>` : ""}</div></li>`;
       }).join("")
     : '<li class="empty">Belum ada produk.</li>';
 }
